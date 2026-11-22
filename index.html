@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theorie B trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, practical study tool; one learner, short daily sessions.
+   IDEA: the Dutch road itself: RVV sign blue, signal red, priority-road yellow, white boards.
+   PICTURE: the quiz card with a large SVG sign is the picture; a row of drawn signs in the header band.
+   COLOUR and TYPE: sign blue band, white ground, red for wrong/prohibition, yellow accent; Overpass (highway lettering).
+   LAYOUT: blue header band with tabs, then one working column up to 1100px; grids of sign cards. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1622);--ink:light-dark(#111a24,#e9eef4);--mut:light-dark(#5a6573,#9aa7b6);
+--line:light-dark(#dfe4ea,#243244);--card:light-dark(#f4f6f9,#142133);
+--blue:#0b4ea2;--band:light-dark(#0b4ea2,#0a2f63);--red:#c8102e;--ok:light-dark(#0f7a3d,#4fd08a);--bad:light-dark(#c8102e,#ff6b7d);--yel:#f7c600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.ru{display:block;font-size:.8em;line-height:1.35;color:var(--mut);font-weight:400;margin-top:2px}
+header{background:var(--band);color:#fff;padding:24px max(4vw,16px) 0}
+header .ru{color:#c8d8f0}
+.top{max-width:1100px;margin:0 auto;display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h1 .ru{font-size:17px;margin-top:6px}
+.strip{display:flex;gap:8px;flex-wrap:wrap}.strip svg{width:52px;height:52px;filter:drop-shadow(0 2px 3px #0004)}
+.sum{max-width:1100px;margin:14px auto 0;font-size:15px;color:#e5eefb}
+.sum b{color:#fff}
+nav{max-width:1100px;margin:18px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#fff;font:inherit;font-weight:600;padding:10px 16px 12px;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px;text-align:left}
+nav button .ru{color:#c8d8f0;font-size:12px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button[aria-selected=true] .ru{color:var(--mut)}
+main{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 56px}
+h2{font-size:26px;line-height:1.1;margin:0 0 14px}h2 .ru{font-size:15px}
+h3{font-size:19px;margin:0 0 8px}
+button,select,input{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600;text-align:left}
+.btn .ru{color:#d6e2f5}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}.btn.ghost .ru{color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.chip{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;font-weight:600;text-align:left}
+.chip .ru{font-size:11px}
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}.chip[aria-pressed=true] .ru{color:#d6e2f5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.sc{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent}
+.sc.m{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.sc svg{width:92px;height:92px;align-self:center}
+.code{font-size:13px;font-weight:800;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);border-radius:6px;padding:1px 7px;align-self:flex-start}
+:root[data-theme=dark] .code{color:#8fb7ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .code{color:#8fb7ff}}
+.sc .n{font-weight:700;line-height:1.3}
+.sc details{font-size:14px;color:var(--ink)}.sc summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:28px}
+.badge{font-size:12px;color:var(--ok);font-weight:700}
+input[type=search]{width:100%;max-width:420px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.panel{background:var(--card);border-radius:16px;padding:20px}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.opt-group{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.opt-group>span{font-weight:700}
+.q{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;align-items:start}
+.q .vis{display:flex;justify-content:center;align-items:center;background:var(--card);border-radius:16px;padding:16px;min-height:220px}
+.q .vis svg{width:100%;max-width:190px;height:auto}
+.q .vis.empty{display:none}
+.q.noimg{grid-template-columns:minmax(0,1fr)}
+.qt{font-size:21px;font-weight:700;line-height:1.3;margin:0 0 14px}.qt .ru{font-size:15px}
+.opts{display:grid;gap:8px}
+.opts.pics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.o{display:flex;gap:12px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:52px;cursor:pointer;width:100%}
+.o .k{flex:none;width:28px;height:28px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:14px}
+.o svg{width:84px;height:84px;margin:auto}
+.o:hover:not([disabled]){border-color:var(--blue)}
+.o.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.o.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.o[disabled]{cursor:default}
+.ex{margin-top:14px;border-left:4px solid var(--blue);padding:8px 14px;background:var(--card);border-radius:0 10px 10px 0}
+.ex.ok{border-color:var(--ok)}.ex.no{border-color:var(--bad)}
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}
+.meter.g i{background:var(--ok)}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px;font-weight:600;color:var(--mut);font-size:14px}
+.qhead .meter{flex:1;max-width:340px}
+.res{font-size:clamp(40px,8vw,64px);font-weight:800;line-height:1}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+.rules{display:grid;gap:14px}
+.rule{background:var(--card);border-radius:14px;padding:18px 20px}
+.rule ul{margin:8px 0 0;padding-left:20px}.rule li{margin:0 0 10px}
+.tip{margin-top:6px;background:color-mix(in srgb,var(--yel) 22%,var(--bg));border-radius:10px;padding:10px 14px;font-size:15px}
+.tip b{display:block}
+.rule .ill{float:right;width:110px;height:110px;margin:0 0 8px 14px}
+.cats{display:grid;gap:10px}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,2fr) 64px;gap:12px;align-items:center}
+.cat .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:30px;line-height:1.1}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.r,th.r{text-align:right;white-space:nowrap}
+.mist{display:grid;gap:10px;margin-top:16px}.mist .it{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px}.mist svg{width:54px;height:54px;flex:none}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:18px}
+.foot{font-size:13px;color:var(--mut);margin-top:32px}
+[hidden]{display:none!important}
+@media(max-width:600px){.q{grid-template-columns:minmax(0,1fr)}.q .vis{min-height:0}.q .vis svg{max-width:150px}.strip svg{width:40px;height:40px}.cat{grid-template-columns:minmax(0,1fr) 56px}.cat .meter{grid-column:1/-1;grid-row:2}.rule .ill{width:80px;height:80px}}
+@media (prefers-reduced-motion:no-preference){.o,.chip{transition:border-color .15s,background .15s}.ex{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Theorie B: borden en regels<span class="ru">Теория категории B: знаки и правила (Нидерланды, CBR)</span></h1>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+  </div>
+  <div class="sum" id="sum"></div>
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-v="toets">Oefentoets<span class="ru">Тест</span></button>
+    <button role="tab" data-v="borden">Verkeersborden<span class="ru">Дорожные знаки</span></button>
+    <button role="tab" data-v="regels">Regels in Nederland<span class="ru">Правила в Нидерландах</span></button>
+    <button role="tab" data-v="voortgang">Voortgang<span class="ru">Прогресс</span></button>
+  </nav>
+</header>
+<main>
+  <section id="v-toets"></section>
+  <section id="v-borden" hidden>
+    <h2>Verkeersborden (RVV 1990)<span class="ru">Дорожные знаки (RVV 1990, приложение 1)</span></h2>
+    <div class="chips" id="catchips"></div>
+    <div class="row" style="margin-bottom:16px"><input type="search" id="q" placeholder="Zoek / поиск: voorrang, parkeren, приоритет…" aria-label="Zoeken / Поиск"><button class="btn" id="practCat">Oefen deze borden<span class="ru">Тренировать эти знаки</span></button></div>
+    <div class="grid" id="signgrid"></div>
+  </section>
+  <section id="v-regels" hidden>
+    <h2>Typisch Nederlandse regels<span class="ru">Особенности правил дорожного движения в Нидерландах</span></h2>
+    <div class="rules" id="rules"></div>
+  </section>
+  <section id="v-voortgang" hidden></section>
+  <p class="foot">Gebaseerd op het RVV 1990 en het CBR-theorie-examen auto (B). Borden zijn zelf getekend en vereenvoudigd; controleer bij twijfel de officiële tekst op wetten.overheid.nl. Voortgang wordt alleen in deze browser bewaard.<span class="ru">Основано на RVV 1990 и экзамене CBR по теории (категория B). Знаки нарисованы упрощённо; при сомнении сверяйтесь с официальным текстом на wetten.overheid.nl. Прогресс хранится только в этом браузере.</span></p>
+</main>
+<script>
+{
+const R='#c8102e',B='#0b4ea2',K='#111',W='#fff',Y='#f7c600',G='#8a8f96';
+const F='font-family="Overpass,Arial,sans-serif" font-weight="800" text-anchor="middle"';
+const L=(nl,ru)=>`${nl}<span class="ru">${ru}</span>`;
+const svg=(b)=>`<svg viewBox="0 0 100 100" role="img">${b}</svg>`;
+const g=(x,y,s,b,c=K,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" fill="${c}" stroke="${c}" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">${b}</g>`;
+/* pictograms, drawn around 0,0, about 64 wide */
+const P={
+car:`<path d="M-30 6V-3l10-3 8-11h24l8 11 10 3v9z"/><circle cx="-17" cy="7" r="6.5"/><circle cx="17" cy="7" r="6.5"/>`,
+carR:`<path d="M-16 8V-4q0-4 4-5l3-10h18l3 10q4 1 4 5V8z"/><rect x="-15" y="8" width="7" height="6" rx="1"/><rect x="8" y="8" width="7" height="6" rx="1"/>`,
+truck:`<path d="M-32 8V-20H6V8zM9 8V-9h10l9 9v8z"/><circle cx="-21" cy="9" r="6.5"/><circle cx="17" cy="9" r="6.5"/>`,
+bus:`<rect x="-32" y="-18" width="64" height="25" rx="4"/><circle cx="-19" cy="8" r="6.5"/><circle cx="19" cy="8" r="6.5"/><g fill="#fff"><rect x="-27" y="-14" width="12" height="8"/><rect x="-11" y="-14" width="12" height="8"/><rect x="5" y="-14" width="12" height="8"/></g>`,
+bike:`<g fill="none" stroke-width="4.5"><circle cx="-17" cy="6" r="11"/><circle cx="17" cy="6" r="11"/><path d="M-17 6l9-17h18l7 17M-8-11l9 17h-18M10-11l-2-7h-5M-11-15h8"/></g>`,
+moped:`<g fill="none" stroke-width="4.5"><circle cx="-18" cy="8" r="9"/><circle cx="18" cy="8" r="9"/><path d="M14-2l-4-14h6"/></g><path d="M-26 0q4-12 16-10h20l6 10z"/><rect x="-16" y="-17" width="14" height="5" rx="2"/>`,
+moto:`<g fill="none" stroke-width="4.5"><circle cx="-18" cy="8" r="9"/><circle cx="18" cy="8" r="9"/><path d="M18 8l-6-22h6"/></g><path d="M-20-2l10-10h18l6 12H-6z"/>`,
+ped:`<circle cx="2" cy="-24" r="6"/><g fill="none" stroke-width="6"><path d="M1-14l-3 18-9 18M-2 4l8 7 2 11M1-12l-11 9M1-12l10 7"/></g>`,
+kid:`<circle cx="0" cy="-15" r="5"/><g fill="none" stroke-width="5"><path d="M0-7v13l-6 12M0 6l6 12M0-5l-8 6M0-5l8 6"/></g>`,
+tram:`<rect x="-26" y="-14" width="52" height="28" rx="5"/><g fill="none" stroke-width="3"><path d="M-8-14l8-10 8 10M-12-27h24"/></g><g fill="#fff"><rect x="-21" y="-9" width="11" height="9"/><rect x="-5" y="-9" width="10" height="9"/><rect x="10" y="-9" width="11" height="9"/></g><rect x="-30" y="15" width="60" height="3"/>`,
+cow:`<path d="M-26-8h40l6-6h10l2 9-8 3v8l-2 18h-5l-1-14h-30l-1 14h-5l-2-18q-6-4-4-14z"/>`,
+deer:`<path d="M-30 8l8-10q2-8 10-10h20l8-8 2-8 4 6 4-6 1 8-6 6 2 6-4 2-6 8 8 12-4 2-10-12-16 2-8 10-4-2 6-10z"/>`,
+loco:`<path d="M-30 10V-8h18v-12h24v12h12l6 8v10z"/><rect x="-26" y="-20" width="8" height="12"/><circle cx="-18" cy="12" r="6"/><circle cx="2" cy="12" r="6"/><circle cx="20" cy="12" r="6"/>`,
+house:`<path d="M-22 18V-4l22-18 22 18v22z"/>`,
+wheel:`<circle cx="-2" cy="-24" r="6"/><g fill="none" stroke-width="6"><path d="M-4-14v18h18l6 16M-4-4h14"/><circle cx="-4" cy="14" r="14" stroke-width="5"/></g>`,
+up:`<path d="M0-32l18 20H6v42H-6v-42h-12z"/>`
+};
+const ring=(inner,fill=W)=>`<circle cx="50" cy="50" r="44" fill="${fill}" stroke="${R}" stroke-width="11"/>${inner}`;
+const blueC=(inner)=>`<circle cx="50" cy="50" r="47" fill="${B}" stroke="${W}" stroke-width="2"/>${inner}`;
+const tri=(inner)=>`<path d="M50 4L97 88q2 5-4 5H7q-6 0-4-5z" fill="${R}"/><path d="M50 22L83 81H17z" fill="${W}"/>${inner}`;
+const sq=(inner,fill=B)=>`<rect x="4" y="4" width="92" height="92" rx="10" fill="${fill}"/><rect x="8.5" y="8.5" width="83" height="83" rx="7" fill="none" stroke="${W}" stroke-width="2.5"/>${inner}`;
+const wide=(inner,fill=B,edge=W)=>`<rect x="2" y="24" width="96" height="52" rx="8" fill="${fill}"/><rect x="5.5" y="27.5" width="89" height="45" rx="6" fill="none" stroke="${edge}" stroke-width="2"/>${inner}`;
+const txt=(t,x,y,s,c=K)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" ${F}>${t}</text>`;
+const endLines=(c='#222')=>`<g stroke="${c}" stroke-width="3">${[-24,-12,0,12,24].map(o=>`<line x1="${22+o}" y1="${78+o}" x2="${78+o}" y2="${22+o}"/>`).join('')}</g>`;
+const clipC=(id,b)=>`<defs><clipPath id="${id}"><circle cx="50" cy="50" r="44"/></clipPath></defs><g clip-path="url(#${id})">${b}</g>`;
+let cid=0;
+function rotArrows(cx,cy,r,col,w,hs){let o='';for(let i=0;i<3;i++){const a0=(-60+120*i)*Math.PI/180,a1=a0-75*Math.PI/180;
+ const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+ const tx=Math.sin(a1),ty=-Math.cos(a1),nx=Math.cos(a1),ny=Math.sin(a1);
+ o+=`<path d="M${x0} ${y0}A${r} ${r} 0 0 0 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${w}"/><path d="M${x1+tx*hs} ${y1+ty*hs}L${x1+nx*hs*.8} ${y1+ny*hs*.8}L${x1-nx*hs*.8} ${y1-ny*hs*.8}z" fill="${col}"/>`;}return o}
+const octa=()=>{const p=(r)=>[...Array(8)].map((_,i)=>{const a=(22.5+45*i)*Math.PI/180;return `${50+r*Math.cos(a)},${50+r*Math.sin(a)}`}).join(' ');return `<polygon points="${p(48)}" fill="${W}"/><polygon points="${p(45)}" fill="${R}"/>${txt('STOP',50,59,25,W)}`};
+const diamond=(end)=>`<path d="M50 2L98 50 50 98 2 50z" fill="${W}" stroke="#444" stroke-width="1.5"/><path d="M50 17L83 50 50 83 17 50z" fill="${Y}"/>${end?`<g stroke="#111" stroke-width="3.2">${[-14,-7,0,7,14].map(o=>`<line x1="${30+o}" y1="${70+o}" x2="${70+o}" y2="${30+o}"/>`).join('')}</g>`:''}`;
+
+/* ---------- signs ---------- */
+const CATS={A:["Snelheid","Скорость"],B:["Voorrang","Приоритет (очерёдность)"],C:["Geslotenverklaring","Запрет въезда"],D:["Rijrichting","Направление движения"],E:["Parkeren en stilstaan","Стоянка и остановка"],F:["Overige geboden en verboden","Прочие предписания и запреты"],G:["Verkeersregels (wegsoorten)","Типы дорог"],H:["Bebouwde kom","Населённый пункт"],J:["Waarschuwing","Предупреждающие"],K:["Bewegwijzering","Указатели направления"],L:["Informatie","Информационные"]};
+const S=[
+["A1","A","Maximumsnelheid 50 km/u","Максимальная скорость 50 км/ч","Je mag niet harder rijden dan het getal aangeeft. Geldt tot een ander snelheidsbord of het einde ervan.","Нельзя ехать быстрее указанного. Действует до другого знака скорости или знака конца ограничения.",()=>ring(txt('50',50,64,38))],
+["A1z","A","Begin zone met maximumsnelheid 30 km/u","Начало зоны с максимальной скоростью 30 км/ч","Geldt in het hele gebied (bijv. een woonwijk) tot het bord „einde zone”.","Действует во всей зоне (например, жилом квартале) до знака «конец зоны».",()=>`<rect x="6" y="4" width="88" height="92" rx="8" fill="${W}" stroke="#333" stroke-width="1.5"/><circle cx="50" cy="40" r="28" fill="${W}" stroke="${R}" stroke-width="8"/>${txt('30',50,51,28)}${txt('ZONE',50,88,18)}`,"A1 zone"],
+["A2","A","Einde maximumsnelheid 50 km/u","Конец ограничения скорости 50 км/ч","Vanaf hier geldt weer de algemene maximumsnelheid voor deze weg.","Дальше действует общая максимальная скорость для этой дороги.",()=>`<circle cx="50" cy="50" r="46" fill="${W}" stroke="#333" stroke-width="2"/>${txt('50',50,64,38,G)}${clipC('a2'+(cid++),endLines())}`],
+["A4","A","Adviessnelheid 50 km/u","Рекомендуемая скорость 50 км/ч","Een advies, geen verplichting. Vaak bij een bocht of afrit.","Рекомендация, а не обязанность. Часто перед поворотом или съездом.",()=>sq(txt('50',50,64,40,W))],
+["A5","A","Einde adviessnelheid","Конец рекомендуемой скорости","Het advies vervalt.","Рекомендация больше не действует.",()=>sq(txt('50',50,64,40,W)+`<line x1="18" y1="82" x2="82" y2="18" stroke="${R}" stroke-width="7"/>`)],
+["B1","B","Voorrangsweg","Главная дорога","Op deze weg heb je voorrang op kruispunten, tot het bord „einde voorrangsweg”.","На этой дороге у вас приоритет на перекрёстках до знака «конец главной дороги».",()=>diamond(false)],
+["B2","B","Einde voorrangsweg","Конец главной дороги","Vanaf hier geldt weer de gewone regel: verkeer van rechts gaat voor.","Дальше снова обычное правило: приоритет у транспорта справа.",()=>diamond(true)],
+["B3","B","Voorrangskruispunt","Перекрёсток с второстепенной дорогой","Je nadert een kruispunt waarop jij voorrang hebt.","Впереди перекрёсток, на котором у вас приоритет.",()=>tri(`<rect x="46" y="38" width="8" height="40" fill="${K}"/><rect x="30" y="54" width="40" height="4" fill="${K}"/>`)],
+["B4","B","Voorrangskruispunt, zijweg links","Примыкание второстепенной дороги слева","Kruispunt met een zijweg van links. Jij hebt voorrang.","Перекрёсток с второстепенной дорогой слева. У вас приоритет.",()=>tri(`<rect x="46" y="38" width="8" height="40" fill="${K}"/><rect x="30" y="54" width="20" height="4" fill="${K}"/>`)],
+["B5","B","Voorrangskruispunt, zijweg rechts","Примыкание второстепенной дороги справа","Kruispunt met een zijweg van rechts. Jij hebt voorrang.","Перекрёсток с второстепенной дорогой справа. У вас приоритет.",()=>tri(`<rect x="46" y="38" width="8" height="40" fill="${K}"/><rect x="50" y="54" width="20" height="4" fill="${K}"/>`)],
+["B6","B","Verleen voorrang aan bestuurders op de kruisende weg","Уступите дорогу транспорту на пересекаемой дороге","Staat vaak samen met haaientanden. Je moet al het verkeer op de kruisende weg voor laten gaan, ook fietsers.","Часто вместе с «зубами акулы». Пропустите весь транспорт на пересекаемой дороге, включая велосипедистов.",()=>`<path d="M5 7q-4 0-2 4L50 94 97 11q2-4-2-4z" fill="${R}"/><path d="M18 14H82L50 75z" fill="${W}"/>`],
+["B7","B","Stop. Verleen voorrang","Стоп. Уступите дорогу","Helemaal stoppen bij de stopstreep (of de kruisende weg), daarna voorrang verlenen.","Полностью остановиться у стоп-линии (или пересекаемой дороги), затем уступить дорогу.",octa],
+["C1","C","Gesloten in beide richtingen","Движение запрещено в обоих направлениях","Gesloten voor alle voertuigen (ook fietsen), ruiters en vee. Voetgangers mogen wel.","Закрыто для всех транспортных средств (и велосипедов), всадников и скота. Пешеходам можно.",()=>ring('')],
+["C2","C","Gesloten in deze richting (inrijverbod)","Въезд запрещён","Je mag de weg niet inrijden. Vaak het einde van een eenrichtingsweg.","Въезжать нельзя. Часто стоит в конце улицы с односторонним движением.",()=>`<circle cx="50" cy="50" r="47" fill="${R}" stroke="${W}" stroke-width="2"/><rect x="18" y="43" width="64" height="14" fill="${W}"/>`],
+["C3","C","Eenrichtingsweg","Улица с односторонним движением","Verkeer mag maar in één richting (de pijl). Let op: fietsers en bromfietsers kunnen uitgezonderd zijn (onderbord).","Движение только в одну сторону (по стрелке). Внимание: велосипеды и мопеды могут быть исключением (табличка).",()=>`<rect x="2" y="30" width="96" height="40" rx="6" fill="${B}"/><path d="M14 46H66V36L88 50 66 64V54H14z" fill="${W}"/>`],
+["C6","C","Gesloten voor motorvoertuigen op meer dan twee wielen","Запрещено для механических ТС более чем на двух колёсах","Auto's mogen er niet in. Motorfietsen en bromfietsen wel.","Автомобилям въезд запрещён. Мотоциклам и мопедам можно.",()=>ring(g(50,52,.95,P.car))],
+["C7","C","Gesloten voor vrachtauto's","Запрещено для грузовиков","Geldt voor vrachtauto's (meer dan 3500 kg toegestane maximummassa).","Для грузовиков (разрешённая максимальная масса больше 3500 кг).",()=>ring(g(50,52,.9,P.truck))],
+["C7a","C","Gesloten voor autobussen","Запрещено для автобусов","Bussen mogen hier niet in.","Автобусам въезд запрещён.",()=>ring(g(50,54,.9,P.bus))],
+["C12","C","Gesloten voor alle motorvoertuigen","Запрещено для всех механических ТС","Auto's, motoren én bromfietsen mogen er niet in. Fietsen wel.","Нельзя автомобилям, мотоциклам и мопедам. Велосипедам можно.",()=>ring(g(50,40,.6,P.moto)+g(50,66,.62,P.car))],
+["C15","C","Gesloten voor fietsen, bromfietsen en snorfietsen","Запрещено для велосипедов, мопедов и снорфитсов","Fietsers en (snor)bromfietsers mogen deze weg niet op.","Велосипедистам и водителям мопедов/снорфитсов сюда нельзя.",()=>ring(g(50,40,.58,P.bike)+g(50,67,.58,P.moped))],
+["C19","C","Maximale hoogte 3,5 m","Ограничение высоты 3,5 м","Voertuigen (met lading) hoger dan aangegeven mogen er niet door.","Нельзя проезжать ТС (с грузом) выше указанной высоты.",()=>ring(txt('3,5 m',50,60,22)+`<path d="M42 20h16l-8 9zM42 80h16l-8-9z" fill="${K}"/>`)],
+["C21","C","Maximaal totaalgewicht 8 ton","Ограничение общей массы 8 т","Voertuigen (met lading) zwaarder dan aangegeven mogen er niet in.","Нельзя ТС (с грузом) тяжелее указанной массы.",()=>ring(txt('8t',50,63,36))],
+["D1","D","Rotonde: rijrichting volgen","Круговое движение: направление по стрелкам","Verplichte rijrichting op de rotonde: tegen de klok in.","Обязательное направление на кольце: против часовой стрелки.",()=>blueC(rotArrows(50,50,26,W,7,9))],
+["D2","D","Verplichte rijrichting: rechts langs","Объезд препятствия справа","Je moet rechts langs het bord (bijv. een vluchtheuvel) rijden.","Объезжайте знак (например, островок) справа.",()=>blueC(g(50,50,1,P.up,W,135))],
+["D4","D","Verplichte rijrichting: rechtdoor","Движение только прямо","Je moet in de richting van de pijl rijden.","Двигаться только в направлении стрелки.",()=>blueC(g(50,52,1,P.up,W))],
+["E1","E","Parkeerverbod","Стоянка запрещена","Niet parkeren. Kort stilstaan om direct mensen of goederen in of uit te laden mag wel.","Стоянка запрещена. Кратковременная остановка для посадки/высадки или погрузки/разгрузки разрешена.",()=>`<circle cx="50" cy="50" r="43" fill="${B}" stroke="${R}" stroke-width="10"/><line x1="22" y1="22" x2="78" y2="78" stroke="${R}" stroke-width="10"/>`],
+["E2","E","Verbod stil te staan","Остановка запрещена","Je mag hier helemaal niet stoppen, ook niet om iemand te laten uitstappen.","Нельзя останавливаться вообще, даже чтобы кого-то высадить.",()=>`<circle cx="50" cy="50" r="43" fill="${B}" stroke="${R}" stroke-width="10"/><line x1="22" y1="22" x2="78" y2="78" stroke="${R}" stroke-width="10"/><line x1="78" y1="22" x2="22" y2="78" stroke="${R}" stroke-width="10"/>`],
+["E4","E","Parkeergelegenheid","Место для стоянки (парковка)","Hier mag je parkeren.","Здесь можно ставить машину.",()=>sq(txt('P',50,74,62,W))],
+["E6","E","Gehandicaptenparkeerplaats","Стоянка для людей с инвалидностью","Alleen voor voertuigen met een gehandicaptenparkeerkaart (soms met kenteken op onderbord).","Только для ТС с карточкой парковки для инвалидов (иногда с номером на табличке).",()=>sq(txt('P',34,66,46,W)+g(70,58,.75,P.wheel,W))],
+["E10","E","Parkeerschijfzone (blauwe zone)","Зона парковки по парковочному диску (синяя зона)","In de hele zone parkeren met een parkeerschijf, voor de aangegeven tijd. Zet de schijf op het eerstvolgende hele of halve uur na aankomst.","Во всей зоне стоянка с парковочным диском на указанное время. Ставьте диск на ближайшие полчаса или час после прибытия.",()=>`<rect x="6" y="4" width="88" height="92" rx="8" fill="${W}" stroke="#333" stroke-width="1.5"/><rect x="18" y="12" width="36" height="36" rx="4" fill="${B}"/>${txt('P',36,42,32,W)}<rect x="58" y="12" width="26" height="36" rx="3" fill="${B}"/><circle cx="71" cy="30" r="9" fill="${W}"/>${txt('ZONE',50,86,22)}`],
+["F1","F","Inhaalverbod voor motorvoertuigen","Обгон запрещён","Je mag geen motorvoertuigen inhalen (wel fietsers, bromfietsers en voertuigen op twee wielen).","Нельзя обгонять механические ТС (велосипеды, мопеды и двухколёсные ТС обгонять можно).",()=>ring(g(34,52,1,P.carR,R)+g(66,52,1,P.carR,K))],
+["F2","F","Einde inhaalverbod","Конец запрета обгона","Vanaf hier mag je weer inhalen.","Отсюда снова можно обгонять.",()=>`<circle cx="50" cy="50" r="46" fill="${W}" stroke="#333" stroke-width="2"/>${g(34,52,1,P.carR,G)}${g(66,52,1,P.carR,G)}${clipC('f2'+(cid++),endLines())}`],
+["F3","F","Inhaalverbod voor vrachtauto's","Обгон запрещён для грузовиков","Vrachtauto's mogen geen motorvoertuigen inhalen. Voor jouw personenauto geldt dit niet.","Грузовикам нельзя обгонять механические ТС. Для легкового автомобиля это не действует.",()=>ring(g(33,52,.55,P.truck,R)+g(68,52,1,P.carR,K))],
+["F5","F","Verleen voorrang aan tegemoetkomend verkeer","Уступите дорогу встречному транспорту","Bij een versmalling laat je tegenliggers eerst gaan.","На сужении сначала пропустите встречных.",()=>ring(g(38,50,.8,P.up,K,180)+g(62,50,.8,P.up,R))],
+["F6","F","Voorrang ten opzichte van tegemoetkomend verkeer","Преимущество перед встречным транспортом","Bij een versmalling mag jij eerst; tegenliggers moeten wachten.","На сужении вы проезжаете первым; встречные ждут.",()=>sq(g(38,52,.65,P.up,R,180)+g(62,50,.9,P.up,W))],
+["G1","G","Autosnelweg","Автомагистраль","Alleen voor motorvoertuigen die minstens 60 km/u kunnen en mogen rijden. Max. 100 km/u van 6 tot 19 uur, daarbuiten vaak 120 of 130.","Только для ТС, которые могут и имеют право ехать не меньше 60 км/ч. Макс. 100 км/ч с 6 до 19 часов, в остальное время часто 120 или 130.",()=>sq(`<path d="M16 28H84V36H16z" fill="${W}"/><path d="M22 36h8q10 0 20 14 10-14 20-14h8" fill="none" stroke="${W}" stroke-width="4"/><path d="M28 86L44 46h4L40 86zM72 86L56 46h-4L60 86z" fill="${W}"/>`)],
+["G3","G","Autoweg","Автодорога (дорога для автомобилей)","Alleen voor snelle motorvoertuigen (min. 50 km/u). Maximumsnelheid 100 km/u. Inhalen kan met tegenliggers!","Только для быстрых механических ТС (мин. 50 км/ч). Максимальная скорость 100 км/ч. Возможен встречный поток при обгоне!",()=>sq(`<path d="M22 72V52l8-18h40l8 18v20h-10v-6H32v6z" fill="${W}"/><rect x="34" y="38" width="32" height="12" fill="${B}"/><circle cx="31" cy="58" r="4" fill="${B}"/><circle cx="69" cy="58" r="4" fill="${B}"/>`)],
+["G5","G","Erf (woonerf)","Жилая зона (эрф)","Stapvoets rijden. Voetgangers en spelende kinderen mogen de hele weg gebruiken. Parkeren alleen in vakken met een P.","Ехать шагом. Пешеходы и играющие дети могут пользоваться всей дорогой. Стоянка только в местах, отмеченных P.",()=>wide(g(22,55,.6,P.house,W)+g(48,54,.6,P.ped,W)+g(60,62,.5,P.kid,W)+g(80,60,.48,P.car,W)+`<rect x="10" y="68" width="80" height="2" fill="${W}"/>`)],
+["G7","G","Voetpad","Пешеходная дорожка","Alleen voor voetgangers.","Только для пешеходов.",()=>blueC(g(50,52,1.05,P.ped,W))],
+["G11","G","Verplicht fietspad","Обязательная велодорожка","Fietsers en snorfietsers moeten dit pad gebruiken. Auto's en bromfietsen mogen er niet op.","Велосипедисты и водители снорфитсов обязаны ехать по ней. Автомобилям и мопедам нельзя.",()=>blueC(g(50,54,1,P.bike,W))],
+["G12a","G","Verplicht fiets/bromfietspad","Обязательная дорожка для велосипедов и мопедов","Fietsers, snorfietsers en bromfietsers moeten dit pad gebruiken.","Велосипедисты, снорфитсы и мопеды обязаны ехать по ней.",()=>blueC(g(50,36,.62,P.bike,W)+g(50,68,.62,P.moped,W))],
+["G13","G","Onverplicht fietspad","Необязательная велодорожка","Fietsers mogen hier rijden (niet verplicht). Snorfietsers alleen met de motor uit. Bromfietsen en auto's niet.","Велосипедисты могут, но не обязаны ехать здесь. Снорфитсы только с выключенным мотором. Мопедам и авто нельзя.",()=>wide(txt('fietspad',50,59,22,W),'#111')],
+["H1","H","Begin bebouwde kom","Начало населённого пункта","Binnen de bebouwde kom is de maximumsnelheid 50 km/u, tenzij borden anders aangeven.","В населённом пункте максимум 50 км/ч, если знаки не указывают иное.",()=>wide(txt('Utrecht',50,59,22,W))],
+["H2","H","Einde bebouwde kom","Конец населённого пункта","Buiten de bebouwde kom is de maximumsnelheid 80 km/u, tenzij borden anders aangeven.","Вне населённого пункта максимум 80 км/ч, если знаки не указывают иное.",()=>wide(txt('Utrecht',50,59,22,W)+`<line x1="12" y1="70" x2="88" y2="30" stroke="${R}" stroke-width="6"/>`)],
+["J1","J","Slecht wegdek","Неровная дорога","Hobbelige weg: snelheid aanpassen.","Неровное покрытие: снизьте скорость.",()=>tri(`<path d="M24 76q6-12 13 0 7-12 13 0 7-12 13 0 7-12 13 0z" fill="${K}"/>`)],
+["J2","J","Bocht naar rechts","Опасный поворот направо","Gevaarlijke bocht naar rechts.","Опасный поворот направо.",()=>tri(`<path d="M44 80V62q0-12 12-16" fill="none" stroke="${K}" stroke-width="8"/><path d="M54 37l14 7-12 10z" fill="${K}"/>`)],
+["J3","J","Bocht naar links","Опасный поворот налево","Gevaarlijke bocht naar links.","Опасный поворот налево.",()=>tri(`<path d="M56 80V62q0-12-12-16" fill="none" stroke="${K}" stroke-width="8"/><path d="M46 37l-14 7 12 10z" fill="${K}"/>`)],
+["J8","J","Gevaarlijk kruispunt (gelijkwaardig)","Перекрёсток равнозначных дорог","Kruispunt waar niemand voorrang heeft door borden: verkeer van rechts gaat voor.","Перекрёсток без знаков приоритета: транспорт справа проезжает первым.",()=>tri(`<rect x="45.5" y="40" width="9" height="38" fill="${K}"/><rect x="31" y="54.5" width="38" height="9" fill="${K}"/>`)],
+["J9","J","Rotonde","Круговое движение","Je nadert een rotonde.","Впереди круговое движение.",()=>tri(rotArrows(50,62,13,K,4.5,6))],
+["J10","J","Overweg met slagbomen","Железнодорожный переезд со шлагбаумом","Spoorwegovergang met bomen. Bij rode knipperlichten stoppen.","Ж/д переезд со шлагбаумом. При мигающих красных огнях остановиться.",()=>tri(`<rect x="24" y="58" width="52" height="7" fill="${K}"/><rect x="24" y="68" width="52" height="7" fill="${K}"/><rect x="28" y="52" width="5" height="27" fill="${K}"/><rect x="67" y="52" width="5" height="27" fill="${K}"/>`)],
+["J11","J","Overweg zonder slagbomen","Ж/д переезд без шлагбаума","Spoorwegovergang zonder bomen. Extra goed kijken.","Ж/д переезд без шлагбаума. Смотрите особенно внимательно.",()=>tri(g(50,64,.6,P.loco))],
+["J12","J","Overweg met enkel spoor (andreaskruis)","Однопутный ж/д переезд (андреевский крест)","Staat vlak bij de overweg. Rode lichten knipperen: stoppen.","Стоит прямо у переезда. Мигают красные огни: остановиться.",()=>`<g transform="rotate(35 50 50)"><rect x="8" y="42" width="84" height="16" fill="${W}" stroke="${R}" stroke-width="4"/></g><g transform="rotate(-35 50 50)"><rect x="8" y="42" width="84" height="16" fill="${W}" stroke="${R}" stroke-width="4"/></g>`],
+["J14","J","Tram(kruising)","Пересечение с трамвайной линией","Let op een kruisende tram. Op een gelijkwaardig kruispunt heeft de tram voorrang.","Внимание: трамвай. На равнозначном перекрёстке приоритет у трамвая.",()=>tri(g(50,64,.6,P.tram))],
+["J16","J","Werk in uitvoering","Дорожные работы","Werkzaamheden: langzaam en voorzichtig rijden.","Ведутся работы: медленно и осторожно.",()=>tri(`<circle cx="44" cy="44" r="5" fill="${K}"/><path d="M44 50l6 14-8 12M50 64l8 12M46 54l14 2" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M60 56l8 14" stroke="${K}" stroke-width="3"/><path d="M60 78q8-12 18 0z" fill="${K}"/>`)],
+["J17","J","Rijbaanversmalling","Сужение дороги","De weg wordt smaller aan beide kanten.","Дорога сужается с обеих сторон.",()=>tri(`<path d="M38 80V68q0-6 6-10V42M62 80V68q0-6-6-10V42" fill="none" stroke="${K}" stroke-width="5"/>`)],
+["J20","J","Slipgevaar","Скользкая дорога","Kans op slippen (bijv. nat of glad wegdek).","Опасность заноса (мокрая или скользкая дорога).",()=>tri(g(50,48,.42,P.carR)+`<path d="M42 78q-6-8 2-14t0-6M58 78q-6-8 2-14t0-6" fill="none" stroke="${K}" stroke-width="3"/>`)],
+["J21","J","Kinderen","Дети","Kans op overstekende kinderen, bijv. bij een school.","Возможно появление детей, например у школы.",()=>tri(g(42,64,.7,P.kid)+g(59,67,.55,P.kid))],
+["J22","J","Voetgangersoversteekplaats","Пешеходный переход","Je nadert een zebrapad. Voetgangers die oversteken of willen oversteken gaan voor.","Впереди «зебра». Пешеходы, которые переходят или собираются переходить, имеют приоритет.",()=>tri(g(50,58,.6,P.ped)+`<g fill="${K}"><rect x="28" y="76" width="7" height="4"/><rect x="39" y="76" width="7" height="4"/><rect x="50" y="76" width="7" height="4"/><rect x="61" y="76" width="7" height="4"/></g>`)],
+["J24","J","Fietsers en bromfietsers","Велосипедисты и мопеды","Let op (over)stekende fietsers en bromfietsers.","Внимание: велосипедисты и мопеды (в т. ч. пересекающие дорогу).",()=>tri(g(50,52,.42,P.bike)+g(50,72,.42,P.moped))],
+["J27","J","Groot wild","Дикие животные","Kans op overstekende herten of zwijnen.","Возможны олени или кабаны на дороге.",()=>tri(g(50,64,.62,P.deer))],
+["J28","J","Vee","Скот","Kans op loslopend vee.","Возможен скот на дороге.",()=>tri(g(48,64,.62,P.cow))],
+["J29","J","Tegenliggers","Встречное движение","Let op: verkeer uit twee richtingen (vaak na een eenrichtingsgedeelte).","Внимание: двустороннее движение (часто после участка с односторонним).",()=>tri(g(42,62,.45,P.up,K,180)+g(58,62,.45,P.up,K))],
+["J32","J","Verkeerslichten","Светофор","Je nadert verkeerslichten.","Впереди светофор.",()=>tri(`<rect x="42" y="38" width="16" height="42" rx="4" fill="${K}"/><circle cx="50" cy="46" r="5" fill="${R}"/><circle cx="50" cy="59" r="5" fill="${Y}"/><circle cx="50" cy="72" r="5" fill="#17a34a"/>`)],
+["J37","J","Gevaar","Прочие опасности","Algemeen gevaar; een onderbord kan zeggen welk.","Общая опасность; табличка может уточнять какая.",()=>tri(`<rect x="45.5" y="38" width="9" height="28" rx="3" fill="${K}"/><circle cx="50" cy="74" r="5" fill="${K}"/>`)],
+["J38","J","Verkeersdrempel","Искусственная неровность («лежачий полицейский»)","Drempel in de weg: snelheid minderen.","Неровность на дороге: снизьте скорость.",()=>tri(`<path d="M24 80q26-22 52 0z" fill="${K}"/>`)],
+["K1","K","Wegwijzer (voorbeeld)","Указатель направления (пример)","K-borden wijzen de route. Blauw = naar autosnelweg/autoweg, wit = lokaal.","Знаки K указывают маршрут. Синий = к автомагистрали/автодороге, белый = местные направления.",()=>wide(txt('Amsterdam',46,51,14,W)+`<rect x="70" y="56" width="20" height="11" rx="2" fill="${R}"/>${txt('A2',80,65,10,W)}<path d="M82 34l8 8-8 8v-5H70v-6h12z" fill="${W}"/>`)],
+["L2","L","Voetgangersoversteekplaats","Пешеходный переход","Hier is een zebrapad. Voetgangers op of bij het zebrapad gaan voor.","Здесь «зебра». Пешеходы на переходе или у него имеют приоритет.",()=>sq(`<path d="M50 14L86 80H14z" fill="${W}"/>`+g(50,56,.55,P.ped)+`<g fill="${K}"><rect x="30" y="72" width="7" height="4"/><rect x="41" y="72" width="7" height="4"/><rect x="52" y="72" width="7" height="4"/><rect x="63" y="72" width="7" height="4"/></g>`)],
+["L3","L","Autobushalte","Остановка автобуса","Bushalte. Binnen de bebouwde kom moet je een bus die de halte wil verlaten (richting aangeeft) laten wegrijden.","Остановка автобуса. В населённом пункте дайте отъехать автобусу, который включил указатель поворота.",()=>sq(g(50,52,.95,P.bus,W))],
+["L4","L","Tramhalte","Остановка трамвая","Tramhalte; let op in- en uitstappende reizigers.","Остановка трамвая; внимание на входящих и выходящих пассажиров.",()=>sq(g(50,54,.95,P.tram,W))],
+["L8","L","Doodlopende weg","Тупик","De weg loopt dood.","Дорога заканчивается тупиком.",()=>sq(`<rect x="44" y="40" width="12" height="44" fill="${W}"/><rect x="24" y="22" width="52" height="16" fill="${R}"/>`)]
+].map(a=>({id:a[0],cat:a[1],nl:a[2],ru:a[3],enl:a[4],eru:a[5],draw:a[6],code:a[7]||a[0]}));
+S.forEach(s=>{s.svg=svg(s.draw())});
+const SM=Object.fromEntries(S.map(s=>[s.id,s]));
+
+/* ---------- rules ---------- */
+const ill={
+haai:svg(`<rect x="0" y="0" width="100" height="100" rx="12" fill="#555"/><rect x="0" y="44" width="100" height="56" fill="#666"/>${[0,1,2,3,4].map(i=>`<path d="M${6+i*19} 40h16l-8 18z" fill="${W}"/>`).join('')}`),
+rv:svg(`<rect width="100" height="100" rx="12" fill="#8fbf6a"/><rect x="38" width="24" height="100" fill="#666"/><rect y="38" width="100" height="24" fill="#666"/>${g(50,82,.32,P.car,B,0)}${g(84,44,.32,P.car,R,0)}<path d="M50 70V56" stroke="${W}" stroke-width="3"/><circle cx="84" cy="44" r="16" fill="none" stroke="${Y}" stroke-width="3"/>`)
+};
+const RULES=[
+{id:"rechts",t:["Verkeer van rechts gaat voor","Приоритет транспорта справа"],img:ill.rv,p:[
+["Op een gelijkwaardig kruispunt (geen borden, geen haaientanden, geen lichten) moet je voorrang verlenen aan verkeer van rechts.","На равнозначном перекрёстке (нет знаков, «зубов акулы» и светофора) вы уступаете транспорту справа."],
+["Dat geldt ook voor fietsers en bromfietsers van rechts!","Это относится и к велосипедистам и мопедам справа!"],
+["Uitzondering: een tram heeft op een gelijkwaardig kruispunt altijd voorrang, ook als hij van links komt.","Исключение: трамвай на равнозначном перекрёстке всегда имеет приоритет, даже если он едет слева."],
+["Voetgangers hebben op een kruispunt zonder zebrapad geen voorrang, maar je moet wel rekening met ze houden.","Пешеходы на перекрёстке без «зебры» не имеют приоритета, но к ним надо быть внимательным."]],
+tip:["Een vraag over een kruispunt? Zoek eerst: politie, lichten, borden, haaientanden. Pas als er niets is, geldt rechts voorrang.","Вопрос про перекрёсток? Сначала ищите регулировщика, светофор, знаки, «зубы акулы». Только если ничего нет, действует правило «справа»."]},
+{id:"rang",t:["Rangorde: wie bepaalt wat?","Иерархия: что важнее?"],p:[
+["1. Aanwijzingen van een verkeersregelaar of politie gaan voor alles.","1. Указания регулировщика или полиции важнее всего."],
+["2. Daarna verkeerslichten.","2. Затем светофоры."],
+["3. Daarna verkeersborden (en haaientanden).","3. Затем дорожные знаки (и «зубы акулы»)."],
+["4. Pas dan de algemene verkeersregels, zoals rechts voorrang.","4. И только потом общие правила, например приоритет справа."],
+["Knipperend geel licht of lichten uit? Dan gelden de borden; zijn die er niet, dan de gewone voorrangsregels.","Мигающий жёлтый или светофор выключен? Тогда действуют знаки, а если их нет, обычные правила приоритета."]],
+tip:["Groen licht, maar de agent geeft een stopteken? Je stopt.","Зелёный свет, но полицейский показывает «стоп»? Вы останавливаетесь."]},
+{id:"haai",t:["Haaientanden","«Зубы акулы» (haaientanden)"],img:ill.haai,p:[
+["Witte driehoeken op de weg, met de punt naar jou toe: jij moet voorrang verlenen aan al het verkeer op de kruisende weg.","Белые треугольники на дороге остриём к вам: вы уступаете всему транспорту на пересекаемой дороге."],
+["Vaak samen met bord B6, ook bij bijna elke rotonde.","Часто вместе со знаком B6 и почти у каждого кругового движения."],
+["Haaientanden staan ook vaak op fietspaden: dan moeten fietsers jou voorrang geven.","«Зубы акулы» бывают и на велодорожках: тогда велосипедисты уступают вам."]],
+tip:["Haaientanden „bijten” jou: wie ze voor zich heeft, moet wachten.","«Зубы акулы» «кусают» вас: у кого они впереди, тот ждёт."]},
+{id:"uitrit",t:["Uitrit, erf en onverharde weg","Выезд с прилегающей территории, эрф и грунтовая дорога"],p:[
+["Kom je uit een uitrit (parkeerplaats, tankstation, inrit van een huis), dan verleen je voorrang aan iedereen, ook aan voetgangers.","Выезжая с прилегающей территории (парковка, заправка, выезд от дома), уступайте всем, включая пешеходов."],
+["Je herkent een uitrit vaak aan een doorlopend trottoir of een verhoogde band.","Выезд часто узнаётся по непрерывному тротуару или приподнятому бордюру."],
+["Wie een erf verlaat, moet ook voorrang verlenen aan alle verkeer.","Выезжающий из эрфа (жилой зоны) тоже уступает всем."],
+["Van een onverharde weg (zand, grind) naar een verharde weg: voorrang verlenen.","С грунтовой дороги (песок, гравий) на дорогу с покрытием: уступить дорогу."]]},
+{id:"erf",t:["Erf (woonerf) en fietsstraat","Эрф (жилая зона) и велоулица"],img:SM.G5.svg,p:[
+["Erf: stapvoets rijden (ongeveer 15 km/u). Voetgangers mogen de hele weg gebruiken en kinderen mogen er spelen.","Эрф: ехать шагом (около 15 км/ч). Пешеходы могут пользоваться всей шириной дороги, детям можно играть."],
+["Parkeren in een erf alleen op plaatsen met een P (vak of bord).","Стоянка в эрфе только в местах, отмеченных P (разметка или знак)."],
+["Fietsstraat: rode weg waar „de auto te gast” is. Er is geen officieel RVV-bord; meestal geldt max. 30 km/u. Fietsers zijn de hoofdgebruikers: niet bumperkleven, rustig achter ze blijven.","Велоулица (fietsstraat): красная дорога, где «автомобиль в гостях». Официального знака RVV нет; обычно максимум 30 км/ч. Главные здесь велосипедисты: не прижимайтесь, спокойно держитесь позади."],
+["Op een kruispunt in een fietsstraat gelden de gewone voorrangsregels.","На перекрёстке велоулицы действуют обычные правила приоритета."]]},
+{id:"rotonde",t:["Rotondes","Круговое движение (rotonde)"],img:SM.D1.svg,p:[
+["Bijna altijd staan er haaientanden en B6: verkeer óp de rotonde heeft voorrang.","Почти всегда есть «зубы акулы» и B6: приоритет у тех, кто уже на кольце."],
+["Je rijdt tegen de klok in. Richting aangeven doe je bij het verlaten van de rotonde (naar rechts).","Движение против часовой стрелки. Указатель поворота включают при съезде с кольца (вправо)."],
+["Fietspad rond de rotonde: binnen de bebouwde kom hebben fietsers meestal voorrang, buiten de kom meestal niet. Kijk naar de haaientanden.","Велодорожка вокруг кольца: в населённом пункте велосипедисты обычно имеют приоритет, вне его обычно нет. Смотрите на «зубы акулы»."],
+["Op een rotonde mag je niet parkeren of stilstaan.","На кольце нельзя стоять и останавливаться."]]},
+{id:"fiets",t:["Fiets, snorfiets en bromfiets","Велосипед, снорфитс и мопед"],img:SM.G12a.svg,p:[
+["Snorfiets: blauw kenteken, max. 25 km/u, helmplicht sinds 2023. Rijdt op het (verplichte) fietspad, tenzij het bord anders zegt.","Снорфитс: синий номер, макс. 25 км/ч, шлем обязателен с 2023 года. Ездит по (обязательной) велодорожке, если знак не говорит иначе."],
+["Bromfiets: geel kenteken, helmplicht. Binnen de kom op de rijbaan max. 45 km/u; op het fiets/bromfietspad binnen de kom max. 30, buiten de kom max. 40 km/u.","Мопед: жёлтый номер, шлем обязателен. В населённом пункте на проезжей части макс. 45 км/ч; на дорожке для велосипедов/мопедов в населённом пункте макс. 30, вне его макс. 40 км/ч."],
+["Sla je rechtsaf? Rechtdoorgaande fietsers en bromfietsers op dezelfde weg gaan voor. Kijk in de spiegel én over je schouder (dode hoek).","Поворачиваете направо? Велосипедисты и мопеды, едущие прямо по той же дороге, имеют приоритет. Смотрите в зеркало и через плечо (слепая зона)."],
+["Fietsers mogen met z'n tweeën naast elkaar rijden, als ze het overige verkeer niet hinderen.","Велосипедисты могут ехать вдвоём рядом, если не мешают остальному движению."]]},
+{id:"tram",t:["Trams en bussen","Трамваи и автобусы"],img:SM.J14.svg,p:[
+["Op een gelijkwaardig kruispunt heeft de tram altijd voorrang.","На равнозначном перекрёстке трамвай всегда имеет приоритет."],
+["Een tram haal je rechts in. Links mag alleen als rechts niet kan, of op een eenrichtingsweg.","Трамвай обгоняют справа. Слева только если справа невозможно или на улице с односторонним движением."],
+["Binnen de bebouwde kom moet je een lijnbus die richting aangeeft om de halte te verlaten, laten wegrijden.","В населённом пункте нужно дать отъехать рейсовому автобусу, который включил указатель, чтобы отъехать от остановки."],
+["Een tram kan niet uitwijken en remt slecht: nooit vlak voor een tram invoegen.","Трамвай не может объехать и плохо тормозит: никогда не перестраивайтесь прямо перед ним."]]},
+{id:"snel",t:["Maximumsnelheden","Ограничения скорости"],p:[
+["Binnen de bebouwde kom: 50 km/u (in woonwijken vaak 30-zones).","В населённом пункте: 50 км/ч (в жилых районах часто зоны 30)."],
+["Buiten de bebouwde kom: 80 km/u (vaak 60-zones op kleine wegen).","Вне населённого пункта: 80 км/ч (на небольших дорогах часто зоны 60)."],
+["Autoweg: 100 km/u. Autosnelweg: overdag (6–19 uur) 100 km/u; 's avonds en 's nachts mag vaak 120 of 130 als de borden dat aangeven.","Автодорога: 100 км/ч. Автомагистраль: днём (6–19 ч) 100 км/ч; вечером и ночью часто 120 или 130, если это указано знаками."],
+["Erf: stapvoets. Met een aanhangwagen gelden lagere maxima (op de snelweg 90 km/u).","Эрф: шагом. С прицепом действуют меньшие пределы (на автомагистрали 90 км/ч)."]],
+tip:["Matrixbord boven je rijstrook met een rood kruis: deze strook is dicht, ga zo snel mogelijk naar een andere.","Табло над полосой с красным крестом: полоса закрыта, как можно скорее перестройтесь."]},
+{id:"park",t:["Parkeren en stilstaan","Стоянка и остановка"],img:SM.E1.svg,p:[
+["Gele doorgetrokken streep langs de stoeprand: stilstaan verboden. Gele onderbroken streep: parkeerverbod.","Сплошная жёлтая линия у бордюра: остановка запрещена. Прерывистая жёлтая линия: стоянка запрещена."],
+["Niet parkeren binnen 5 meter van een kruispunt, en niet op of vlak voor een zebrapad of fietsstrook.","Нельзя ставить машину ближе 5 метров от перекрёстка, а также на «зебре», прямо перед ней или на велополосе."],
+["Parkeren = langer stilstaan dan nodig voor het in- of uitstappen of laden en lossen.","Стоянка = стоять дольше, чем нужно для посадки/высадки или погрузки/разгрузки."],
+["Blauwe zone: parkeerschijf achter de voorruit, ingesteld op het eerstvolgende hele of halve uur.","Синяя зона: парковочный диск за лобовым стеклом, установленный на ближайшие полчаса или час."]]},
+{id:"overig",t:["Overige examenregels","Другие правила для экзамена"],p:[
+["Alcohol: max. 0,5 promille. Beginnend bestuurder (eerste 5 jaar na het rijbewijs): max. 0,2 promille.","Алкоголь: макс. 0,5 промилле. Начинающий водитель (первые 5 лет после получения прав): макс. 0,2 промилле."],
+["Een mobiele telefoon vasthouden tijdens het rijden is verboden, ook als je stilstaat voor een rood licht.","Держать телефон в руке во время движения запрещено, даже стоя на красном свете."],
+["Invoegen (oprit snelweg): jij geeft voorrang aan het verkeer op de doorgaande rijbaan. Bij een rijstrookversmalling: ritsen, om de beurt.","Вливание (въезд на магистраль): вы уступаете транспорту на основной проезжей части. При сужении полос: «молния», по очереди."],
+["Hulpdiensten met blauw zwaailicht én sirene: ruim baan maken, ook door rood als het veilig kan… maar je blijft verantwoordelijk.","Экстренные службы с синим маячком и сиреной: уступите дорогу; вы всё равно отвечаете за безопасность."],
+["Pech op de snelweg: vluchtstrook op, alarmlichten aan, achter de vangrail gaan staan. Gevarendriehoek op minstens 30 m (op de snelweg mag hij achterwege blijven als het te gevaarlijk is).","Поломка на магистрали: на аварийную полосу, аварийка, встать за отбойником. Знак аварийной остановки минимум за 30 м (на магистрали можно не ставить, если это слишком опасно)."]]},
+{id:"examen",t:["Het CBR-theorie-examen auto (B)","Экзамен CBR по теории (категория B)"],p:[
+["Drie delen: gevaarherkenning (25 vragen, 13 goed), kennis (12 vragen, 10 goed) en inzicht (28 vragen, 25 goed). Je moet alle drie halen.","Три части: распознавание опасности (25 вопросов, нужно 13 верных), знания (12 вопросов, 10 верных) и понимание (28 вопросов, 25 верных). Нужно сдать все три."],
+["Het examen is hetzelfde voor handgeschakeld en automaat. Alleen het praktijkexamen verschilt (automaat = code 78 op je rijbewijs).","Теория одинакова для механики и автомата. Отличается только практический экзамен (автомат = код 78 в правах)."],
+["Je kunt het examen ook met een tolk afleggen; de vragen zijn in het Nederlands of Engels.","Экзамен можно сдавать с переводчиком; вопросы на нидерландском или английском."]]}
+];
+
+const Q=[
+{t:"rechts",img:"rv",q:["Op een gelijkwaardig kruispunt nadert een fietser van rechts. Wie gaat voor?","На равнозначном перекрёстке справа приближается велосипедист. Кто проезжает первым?"],o:[["De fietser","Велосипедист"],["Ik, want ik rijd in een auto","Я, потому что я на машине"],["Wie het eerst bij het kruispunt is","Тот, кто первым подъехал"]],a:0,e:["Verkeer van rechts gaat voor, ook fietsers.","Приоритет у транспорта справа, включая велосипедистов."]},
+{t:"rechts",q:["Op een gelijkwaardig kruispunt komt een tram van links. Wie heeft voorrang?","На равнозначном перекрёстке слева едет трамвай. У кого приоритет?"],o:[["De tram","Трамвай"],["Ik, want de tram komt van links","Я, потому что трамвай слева"],["Niemand, overleggen","Ни у кого, договориться"]],a:0,e:["Op een gelijkwaardig kruispunt heeft een tram altijd voorrang.","На равнозначном перекрёстке трамвай всегда имеет приоритет."]},
+{t:"rechts",q:["Een voetganger wil oversteken op een kruispunt zonder zebrapad. Moet je voorrang verlenen?","Пешеход хочет перейти на перекрёстке без «зебры». Обязаны ли вы уступить?"],o:[["Nee, maar ik houd wel rekening met hem","Нет, но я учитываю его"],["Ja, altijd","Да, всегда"],["Alleen als hij van rechts komt","Только если он справа"]],a:0,e:["Zonder zebrapad heeft een voetganger geen voorrang, maar je moet wel opletten. Uitzondering: bij afslaan en bij het verlaten van een uitrit.","Без «зебры» у пешехода нет приоритета, но будьте внимательны. Исключения: при повороте и выезде с прилегающей территории."]},
+{t:"rang",q:["Het verkeerslicht is groen, maar een politieagent geeft een stopteken. Wat doe je?","Светофор зелёный, но полицейский показывает «стоп». Что вы делаете?"],o:[["Stoppen","Останавливаюсь"],["Doorrijden, groen gaat voor","Еду дальше, зелёный важнее"],["Langzaam doorrijden","Медленно проезжаю"]],a:0,e:["Aanwijzingen van een verkeersregelaar gaan boven verkeerslichten.","Указания регулировщика важнее светофора."]},
+{t:"rang",q:["Wat gaat voor: een verkeersbord of een verkeerslicht?","Что важнее: дорожный знак или светофор?"],o:[["Het verkeerslicht","Светофор"],["Het verkeersbord","Дорожный знак"],["Wat het eerst staat","То, что стоит первым"]],a:0,e:["Rangorde: verkeersregelaar, verkeerslichten, borden, regels.","Порядок: регулировщик, светофор, знаки, правила."]},
+{t:"rang",q:["Een verkeerslicht knippert geel. Wat geldt?","Светофор мигает жёлтым. Что действует?"],o:[["De borden en anders de gewone voorrangsregels","Знаки, а если их нет, обычные правила приоритета"],["Ik moet stoppen","Нужно остановиться"],["Ik heb altijd voorrang","У меня всегда приоритет"]],a:0,e:["Knipperend geel = extra opletten. De borden en voorrangsregels bepalen wie voorgaat.","Мигающий жёлтый = повышенное внимание. Кто проезжает первым, определяют знаки и правила."]},
+{t:"haai",img:"haai",q:["Je ziet haaientanden met de punt naar je toe. Wat betekent dit?","Вы видите «зубы акулы» остриём к себе. Что это значит?"],o:[["Ik moet voorrang verlenen","Я должен уступить дорогу"],["Ik heb voorrang","У меня приоритет"],["Hier is een drempel","Здесь неровность"]],a:0,e:["Haaientanden betekenen: voorrang verlenen aan verkeer op de kruisende weg.","«Зубы акулы» означают: уступите транспорту на пересекаемой дороге."]},
+{t:"haai",q:["Op het fietspad dat je kruist liggen haaientanden voor de fietsers. Wie gaat voor?","На пересекаемой велодорожке «зубы акулы» нарисованы перед велосипедистами. Кто проезжает первым?"],o:[["Ik, de fietsers moeten wachten","Я, велосипедисты ждут"],["De fietsers","Велосипедисты"],["Verkeer van rechts","Тот, кто справа"]],a:0,e:["Wie de haaientanden voor zich heeft, moet voorrang verlenen.","Уступает тот, у кого «зубы акулы» впереди."]},
+{t:"uitrit",q:["Je rijdt een parkeerplaats af via een uitrit over het trottoir. Aan wie verleen je voorrang?","Вы выезжаете с парковки через тротуар. Кому вы уступаете?"],o:[["Aan iedereen, ook voetgangers","Всем, включая пешеходов"],["Alleen aan verkeer van rechts","Только транспорту справа"],["Alleen aan auto's","Только автомобилям"]],a:0,e:["Bij het verlaten van een uitrit verleen je voorrang aan alle weggebruikers.","При выезде с прилегающей территории уступают всем участникам движения."]},
+{t:"uitrit",q:["Je komt van een zandweg en wilt een asfaltweg op. Van rechts nadert niemand, van links een auto. Wat doe je?","Вы выезжаете с грунтовой дороги на асфальтовую. Справа никого, слева машина. Что вы делаете?"],o:[["De auto van links laten voorgaan","Пропускаю машину слева"],["Doorrijden, ik kom van rechts","Еду, я ведь справа"],["Claxonneren en rijden","Сигналю и еду"]],a:0,e:["Van een onverharde weg verleen je voorrang aan het verkeer op de verharde weg.","С грунтовой дороги уступают транспорту на дороге с покрытием."]},
+{t:"erf",q:["Hoe hard mag je in een erf rijden?","С какой скоростью можно ехать в эрфе?"],o:[["Stapvoets","Шагом"],["30 km/u","30 км/ч"],["50 km/u","50 км/ч"]],a:0,e:["In een erf rijd je stapvoets (ongeveer 15 km/u).","В эрфе ездят шагом (около 15 км/ч)."]},
+{t:"erf",q:["Waar mag je in een erf parkeren?","Где можно ставить машину в эрфе?"],o:[["Alleen in vakken of plaatsen met een P","Только в местах, отмеченных P"],["Overal waar plaats is","Везде, где есть место"],["Nergens","Нигде"]],a:0,e:["In een erf mag je alleen parkeren waar dat met een P is aangegeven.","В эрфе стоянка разрешена только там, где это отмечено буквой P."]},
+{t:"erf",q:["Wat geldt in een fietsstraat?","Что действует на велоулице (fietsstraat)?"],o:[["De auto is te gast; fietsers zijn de hoofdgebruikers","Автомобиль в гостях; главные здесь велосипедисты"],["Auto's zijn verboden","Автомобили запрещены"],["Fietsers moeten aan de kant voor auto's","Велосипедисты должны уступать автомобилям"]],a:0,e:["Een fietsstraat heeft geen officieel bord. Auto's mogen er rijden, maar zijn te gast (meestal max. 30 km/u).","У велоулицы нет официального знака. Автомобилям можно, но они в гостях (обычно макс. 30 км/ч)."]},
+{t:"rotonde",q:["Wanneer geef je richting aan op een rotonde?","Когда включают указатель поворота на круговом движении?"],o:[["Bij het verlaten van de rotonde","При съезде с кольца"],["Alleen bij het oprijden","Только при въезде"],["Nooit","Никогда"]],a:0,e:["Je geeft richting aan (naar rechts) als je de rotonde verlaat.","Указатель (вправо) включают при съезде с кольца."]},
+{t:"rotonde",img:"B6",q:["Je nadert een rotonde met dit bord en haaientanden. Wie heeft voorrang?","Вы подъезжаете к кольцу с этим знаком и «зубами акулы». У кого приоритет?"],o:[["Het verkeer op de rotonde","Транспорт на кольце"],["Ik, want ik kom van rechts","Я, потому что я справа"],["Het verkeer dat de rotonde op wil","Те, кто въезжают на кольцо"]],a:0,e:["Met B6 en haaientanden moet je voorrang geven aan verkeer op de rotonde.","При знаке B6 и «зубах акулы» уступайте тем, кто на кольце."]},
+{t:"fiets",q:["Je slaat rechtsaf. Een fietser rijdt rechts naast je rechtdoor. Wat doe je?","Вы поворачиваете направо. Справа от вас прямо едет велосипедист. Что делать?"],o:[["De fietser laten voorgaan","Пропустить велосипедиста"],["Afslaan, ik zit voor","Поворачивать, я впереди"],["Claxonneren","Посигналить"]],a:0,e:["Afslaand verkeer laat rechtdoorgaand verkeer op dezelfde weg voorgaan. Pas op voor de dode hoek.","Поворачивающий пропускает едущих прямо по той же дороге. Помните о слепой зоне."]},
+{t:"fiets",q:["Welk kenteken heeft een snorfiets en hoe hard mag hij maximaal?","Какой номер у снорфитса и какова его максимальная скорость?"],o:[["Blauw, 25 km/u","Синий, 25 км/ч"],["Geel, 45 km/u","Жёлтый, 45 км/ч"],["Geen kenteken, 30 km/u","Без номера, 30 км/ч"]],a:0,e:["Snorfiets: blauw kenteken, max. 25 km/u. Bromfiets: geel kenteken, max. 45 km/u.","Снорфитс: синий номер, макс. 25 км/ч. Мопед: жёлтый номер, макс. 45 км/ч."]},
+{t:"fiets",q:["Hoe hard mag een bromfiets buiten de bebouwde kom op een fiets/bromfietspad?","С какой скоростью может ехать мопед вне населённого пункта по дорожке для велосипедов/мопедов?"],o:[["40 km/u","40 км/ч"],["30 km/u","30 км/ч"],["45 km/u","45 км/ч"]],a:0,e:["Bromfiets op het fiets/bromfietspad: binnen de kom 30, buiten de kom 40 km/u.","Мопед на дорожке: в населённом пункте 30, вне его 40 км/ч."]},
+{t:"tram",q:["Aan welke kant haal je een tram normaal gesproken in?","С какой стороны обычно обгоняют трамвай?"],o:[["Rechts","Справа"],["Links","Слева"],["Inhalen van een tram is verboden","Обгонять трамвай запрещено"]],a:0,e:["Een tram haal je rechts in, tenzij dat niet kan of op een eenrichtingsweg.","Трамвай обгоняют справа, если это возможно (на односторонней улице можно и слева)."]},
+{t:"tram",img:"L3",q:["Binnen de bebouwde kom geeft een lijnbus richting aan om de halte te verlaten. Wat doe je?","В населённом пункте рейсовый автобус включил указатель, чтобы отъехать от остановки. Что вы делаете?"],o:[["Ik laat de bus wegrijden","Даю автобусу отъехать"],["Ik rijd snel door","Быстро проезжаю"],["Ik claxonneer","Сигналю"]],a:0,e:["Binnen de kom moet je een lijnbus die de halte verlaat laten voorgaan.","В населённом пункте нужно пропустить автобус, отъезжающий от остановки."]},
+{t:"snel",q:["Wat is de maximumsnelheid buiten de bebouwde kom (zonder borden)?","Какая максимальная скорость вне населённого пункта (без знаков)?"],o:[["80 km/u","80 км/ч"],["100 km/u","100 км/ч"],["60 km/u","60 км/ч"]],a:0,e:["Buiten de bebouwde kom: 80 km/u. Binnen de kom: 50 km/u.","Вне населённого пункта 80 км/ч, в нём 50 км/ч."]},
+{t:"snel",img:"G1",q:["Hoe hard mag je hier overdag (tussen 6 en 19 uur) maximaal rijden?","Какая максимальная скорость здесь днём (с 6 до 19 часов)?"],o:[["100 km/u","100 км/ч"],["130 km/u","130 км/ч"],["120 km/u","120 км/ч"]],a:0,e:["Op de autosnelweg geldt overdag max. 100 km/u.","На автомагистрали днём действует максимум 100 км/ч."]},
+{t:"snel",img:"G3",q:["Wat is de maximumsnelheid op een autoweg?","Какая максимальная скорость на автодороге (autoweg)?"],o:[["100 km/u","100 км/ч"],["80 km/u","80 км/ч"],["130 km/u","130 км/ч"]],a:0,e:["Op een autoweg mag je max. 100 km/u.","На автодороге максимум 100 км/ч."]},
+{t:"snel",q:["Boven je rijstrook staat een rood kruis op het matrixbord. Wat doe je?","Над вашей полосой на табло красный крест. Что вы делаете?"],o:[["Zo snel mogelijk van rijstrook wisselen","Как можно скорее перестраиваюсь"],["Doorrijden met 50 km/u","Еду дальше со скоростью 50 км/ч"],["Direct stoppen","Сразу останавливаюсь"]],a:0,e:["Een rood kruis betekent: rijstrook dicht. Verlaat de strook veilig.","Красный крест означает: полоса закрыта. Безопасно покиньте её."]},
+{t:"park",q:["Langs de stoeprand staat een doorgetrokken gele streep. Wat betekent dit?","Вдоль бордюра сплошная жёлтая линия. Что это значит?"],o:[["Stilstaan verboden","Остановка запрещена"],["Parkeerverbod, stilstaan mag","Стоянка запрещена, остановка разрешена"],["Betaald parkeren","Платная парковка"]],a:0,e:["Doorgetrokken geel = stilstaan verboden. Onderbroken geel = parkeerverbod.","Сплошная жёлтая = остановка запрещена. Прерывистая = стоянка запрещена."]},
+{t:"park",q:["Hoe dicht bij een kruispunt mag je maximaal parkeren?","Как близко к перекрёстку можно ставить машину?"],o:[["Niet binnen 5 meter","Не ближе 5 метров"],["Niet binnen 10 meter","Не ближе 10 метров"],["Overal","Где угодно"]],a:0,e:["Parkeren binnen 5 meter van een kruispunt is verboden.","Стоянка ближе 5 метров от перекрёстка запрещена."]},
+{t:"park",img:"E10",q:["Je komt om 10.10 uur aan in een blauwe zone. Op welke tijd zet je de parkeerschijf?","Вы приехали в синюю зону в 10:10. На какое время ставите диск?"],o:[["10.30 uur","10:30"],["10.10 uur","10:10"],["10.00 uur","10:00"]],a:0,e:["Je zet de schijf op het eerstvolgende hele of halve uur.","Диск ставят на ближайшие следующие полчаса или час."]},
+{t:"overig",q:["Je hebt nog geen 5 jaar je rijbewijs. Wat is je alcohollimiet?","У вас права меньше 5 лет. Какой у вас лимит алкоголя?"],o:[["0,2 promille","0,2 промилле"],["0,5 promille","0,5 промилле"],["0,0 promille","0,0 промилле"]],a:0,e:["Beginnende bestuurders: 0,2 promille. Anderen: 0,5 promille.","Начинающие водители: 0,2 промилле. Остальные: 0,5 промилле."]},
+{t:"overig",q:["Je voegt in op de autosnelweg. Wie heeft voorrang?","Вы вливаетесь в поток на автомагистрали. У кого приоритет?"],o:[["Het verkeer op de doorgaande rijbaan","Транспорт на основной проезжей части"],["Ik, want ik kom van rechts","Я, потому что я справа"],["Wie het snelst rijdt","Тот, кто быстрее"]],a:0,e:["Wie invoegt, moet het doorgaande verkeer voor laten gaan.","Вливающийся уступает транспорту, движущемуся по основной дороге."]},
+{t:"overig",q:["Mag je je telefoon vasthouden als je voor een rood licht staat?","Можно держать телефон в руке, стоя на красный свет?"],o:[["Nee","Нет"],["Ja, je staat stil","Да, ведь вы стоите"],["Alleen om te bellen","Только чтобы позвонить"]],a:0,e:["Ook voor een rood licht neem je nog deel aan het verkeer; vasthouden is verboden.","На красном вы всё ещё участник движения; держать телефон запрещено."]},
+{t:"examen",q:["Is het theorie-examen anders voor een automaat?","Отличается ли экзамен по теории для автомата?"],o:[["Nee, het is hetzelfde","Нет, он одинаковый"],["Ja, korter","Да, он короче"],["Ja, zonder gevaarherkenning","Да, без распознавания опасности"]],a:0,e:["Alleen het praktijkexamen verschilt. Met een automaat-examen krijg je code 78.","Отличается только практический экзамен. После экзамена на автомате ставится код 78."]},
+{t:"examen",q:["Hoeveel van de 12 kennisvragen moet je goed hebben?","Сколько из 12 вопросов на знания нужно ответить правильно?"],o:[["10","10"],["8","8"],["12","12"]],a:0,e:["Kennis: 10 van 12. Inzicht: 25 van 28. Gevaarherkenning: 13 van 25.","Знания: 10 из 12. Понимание: 25 из 28. Распознавание опасности: 13 из 25."]}
+].map((x,i)=>({...x,id:'q'+i}));
+
+/* ---------- storage ---------- */
+const KEY='rdw-theorie-v1';
+let st={s:{},h:[]};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.s)st=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const stat=id=>st.s[id]||{c:0,w:0,k:0};
+const known=id=>stat(id).k>=2;
+function record(id,ok){const x=stat(id);ok?(x.c++,x.k++):(x.w++,x.k=0);st.s[id]=x}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const allIds=()=>[...S.map(s=>'s:'+s.id),...Q.map(q=>'r:'+q.id)];
+function summary(){const ids=allIds(),k=ids.filter(known).length;
+ $('#sum').innerHTML=L(`<b>${k}</b> van ${ids.length} onderdelen beheerst · ${st.h.length} toetsen gemaakt`,`Освоено ${k} из ${ids.length} пунктов · пройдено тестов: ${st.h.length}`)}
+$('#strip').innerHTML=['B6','B1','A1','G5','J14','E2'].map(i=>SM[i].svg).join('');
+
+/* ---------- views ---------- */
+const views=['toets','borden','regels','voortgang'];
+function show(v){if(!views.includes(v))v='toets';views.forEach(n=>{$('#v-'+n).hidden=n!==v});
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+ if(v==='voortgang')renderProg();if(v==='borden')renderSigns();if(v==='toets'&&!quiz)renderSetup();summary()}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* signs view */
+let curCat='all';
+$('#catchips').innerHTML=[`<button class="chip" data-c="all" aria-pressed="true">Alle<span class="ru">Все</span></button>`,...Object.entries(CATS).map(([c,[n,r]])=>`<button class="chip" data-c="${c}" aria-pressed="false">${c} · ${n}<span class="ru">${r}</span></button>`)].join('');
+$('#catchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;curCat=b.dataset.c;document.querySelectorAll('#catchips .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSigns()});
+$('#q').addEventListener('input',renderSigns);
+function visibleSigns(){const q=$('#q').value.trim().toLowerCase();return S.filter(s=>(curCat==='all'||s.cat===curCat)&&(!q||(s.nl+s.ru+s.enl+s.eru+s.code).toLowerCase().includes(q)))}
+function renderSigns(){const list=visibleSigns();
+ $('#signgrid').innerHTML=list.length?list.map(s=>`<article class="sc${known('s:'+s.id)?' m':''}">${s.svg}<span class="code">${s.code}</span><div class="n">${L(s.nl,s.ru)}</div><details><summary>Uitleg<span class="ru">Пояснение</span></summary>${L(s.enl,s.eru)}</details>${known('s:'+s.id)?`<span class="badge">${L('Beheerst','Освоено')}</span>`:''}</article>`).join(''):`<p>${L('Geen borden gevonden.','Знаки не найдены.')}</p>`}
+$('#practCat').addEventListener('click',()=>{const ids=visibleSigns().map(s=>'s:'+s.id);if(!ids.length)return;startQuiz(ids,Math.min(ids.length,20));location.hash='toets'});
+
+/* rules view */
+$('#rules').innerHTML=RULES.map(r=>`<article class="rule" id="r-${r.id}">${r.img?`<div class="ill" aria-hidden="true">${r.img}</div>`:''}<h3>${L(r.t[0],r.t[1])}</h3><ul>${r.p.map(p=>`<li>${L(p[0],p[1])}</li>`).join('')}</ul>${r.tip?`<div class="tip"><b>${L('Examentip','Совет к экзамену')}</b>${L(r.tip[0],r.tip[1])}</div>`:''}<div class="row" style="margin-top:12px"><button class="btn ghost" data-rt="${r.id}">Oefen dit onderwerp<span class="ru">Тренировать эту тему</span></button></div></article>`).join('');
+$('#rules').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;const ids=Q.filter(q=>q.t===b.dataset.rt).map(q=>'r:'+q.id);if(!ids.length){return}startQuiz(ids,ids.length);location.hash='toets'});
+RULES.forEach(r=>{if(!Q.some(q=>q.t===r.id)){const b=document.querySelector(`[data-rt="${r.id}"]`);if(b)b.parentElement.remove()}});
+
+/* ---------- quiz ---------- */
+let quiz=null,setup={src:'mix',n:12};
+const SRC={mix:["Gemengd","Смешанный"],signs:["Alleen borden","Только знаки"],rules:["Alleen regels","Только правила"],weak:["Mijn fouten","Мои ошибки"]};
+function poolFor(src){let ids=src==='signs'?S.map(s=>'s:'+s.id):src==='rules'?Q.map(q=>'r:'+q.id):allIds();
+ if(src==='weak')ids=ids.filter(id=>stat(id).w>0&&!known(id));return ids}
+function renderSetup(){const weakN=poolFor('weak').length;
+ $('#v-toets').innerHTML=`<h2>Oefentoets<span class="ru">Тест самопроверки</span></h2>
+ <div class="setup"><div class="panel">
+ <div class="opt-group"><span>${L('Wat wil je oefenen?','Что тренируем?')}</span><div class="chips" id="srcs">${Object.entries(SRC).map(([k,[n,r]])=>`<button class="chip" data-s="${k}" aria-pressed="${setup.src===k}">${n}${k==='weak'?` (${weakN})`:''}<span class="ru">${r}</span></button>`).join('')}</div></div>
+ <div class="opt-group"><span>${L('Aantal vragen','Количество вопросов')}</span><div class="chips" id="lens">${[[12,'Kennis-stijl, 10 goed nodig','как часть «Знания», нужно 10'],[20,'Oefenen','тренировка'],[28,'Inzicht-stijl, 25 goed nodig','как часть «Понимание», нужно 25']].map(([n,a,b])=>`<button class="chip" data-n="${n}" aria-pressed="${setup.n===n}">${n} · ${a}<span class="ru">${n} · ${b}</span></button>`).join('')}</div></div>
+ <button class="btn" id="go">Start de toets<span class="ru">Начать тест</span></button>
+ <p id="noweak" hidden>${L('Nog geen fouten om te herhalen. Maak eerst een gewone toets.','Пока нет ошибок для повторения. Сначала пройдите обычный тест.')}</p>
+ </div><div class="panel"><h3>${L('Hoe werkt het?','Как это работает?')}</h3><p style="margin:0">${L('Vragen die je fout had, komen vaker terug. Een onderdeel telt als beheerst als je het twee keer achter elkaar goed hebt. Je voortgang wordt in deze browser bewaard.','Вопросы с ошибками повторяются чаще. Пункт считается освоенным, если вы ответили правильно два раза подряд. Прогресс хранится в этом браузере.')}</p>
+ <p style="margin:12px 0 0">${L('Tip: gebruik de toetsen 1–4 om te antwoorden en Enter voor de volgende vraag.','Совет: отвечайте клавишами 1–4, Enter — следующий вопрос.')}</p></div></div>`;
+ $('#srcs').onclick=e=>{const b=e.target.closest('.chip');if(b){setup.src=b.dataset.s;renderSetup()}};
+ $('#lens').onclick=e=>{const b=e.target.closest('.chip');if(b){setup.n=+b.dataset.n;renderSetup()}};
+ $('#go').onclick=()=>{const ids=poolFor(setup.src);if(!ids.length){$('#noweak').hidden=false;return}startQuiz(ids,setup.n)};
+}
+function pick(ids,n){const w=ids.map(id=>{const x=stat(id);return (known(id)?1:3)+x.w*2+(x.c+x.w===0?2:0)});const out=[],pool=[...ids],ww=[...w];
+ while(out.length<n&&pool.length){let t=ww.reduce((a,b)=>a+b,0)*Math.random(),i=0;while(t>ww[i]&&i<ww.length-1){t-=ww[i];i++}out.push(pool[i]);pool.splice(i,1);ww.splice(i,1)}
+ while(out.length<n)out.push(ids[out.length%ids.length]);return shuf(out)}
+function build(id){
+ if(id.startsWith('r:')){const q=Q.find(x=>x.id===id.slice(2));const order=shuf(q.o.map((o,i)=>i));
+  const img=q.img?(ill[q.img]||SM[q.img].svg):'';
+  return {id,img,q:q.q,opts:order.map(i=>({h:L(q.o[i][0],q.o[i][1]),ok:i===q.a})),e:q.e,ans:L(q.o[q.a][0],q.o[q.a][1])}}
+ const s=SM[id.slice(2)];const same=S.filter(x=>x.id!==s.id&&x.cat===s.cat),other=S.filter(x=>x.id!==s.id&&x.cat!==s.cat);
+ const d=[...shuf(same).slice(0,3)];while(d.length<3)d.push(...shuf(other).slice(0,3-d.length));
+ const opts=shuf([s,...d]);
+ if(Math.random()<.35)return {id,pics:true,img:'',q:[`Welk bord betekent: „${s.nl}”?`,`Какой знак означает: «${s.ru}»?`],opts:opts.map(x=>({h:x.svg,ok:x===s})),e:[s.enl,s.eru],ans:`${s.code}`};
+ return {id,img:s.svg,q:['Wat betekent dit bord?','Что означает этот знак?'],opts:opts.map(x=>({h:L(x.nl,x.ru),ok:x===s})),e:[s.enl,s.eru],ans:L(s.nl,s.ru)}}
+function startQuiz(ids,n){quiz={items:pick(ids,n).map(build),i:0,score:0,done:false,miss:[]};renderQ()}
+function renderQ(){const it=quiz.items[quiz.i],N=quiz.items.length;
+ $('#v-toets').innerHTML=`<div class="qhead"><span>${L(`Vraag ${quiz.i+1} van ${N}`,`Вопрос ${quiz.i+1} из ${N}`)}</span><div class="meter"><i style="width:${quiz.i/N*100}%"></i></div><button class="btn ghost" id="stop">Stoppen<span class="ru">Выйти</span></button></div>
+ <div class="q${it.img?'':' noimg'}"><div class="vis${it.img?'':' empty'}">${it.img}</div><div><p class="qt">${L(it.q[0],it.q[1])}</p>
+ <div class="opts${it.pics?' pics':''}" id="opts">${it.opts.map((o,i)=>`<button class="o" data-i="${i}"><span class="k">${i+1}</span><span>${o.h}</span></button>`).join('')}</div><div id="fb"></div></div></div>`;
+ $('#opts').onclick=e=>{const b=e.target.closest('.o');if(b&&!quiz.done)answer(+b.dataset.i)};
+ $('#stop').onclick=()=>{quiz=null;renderSetup()};quiz.done=false}
+function answer(i){const it=quiz.items[quiz.i],ok=it.opts[i].ok;quiz.done=true;
+ if(ok)quiz.score++;else quiz.miss.push(it);record(it.id,ok);save();
+ document.querySelectorAll('#opts .o').forEach((b,j)=>{b.disabled=true;if(it.opts[j].ok)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
+ const last=quiz.i===quiz.items.length-1;
+ $('#fb').innerHTML=`<div class="ex ${ok?'ok':'no'}"><b>${ok?L('Goed!','Верно!'):L('Helaas, fout.','К сожалению, неверно.')}</b><div>${L(it.e[0],it.e[1])}</div></div><div class="row" style="margin-top:12px"><button class="btn" id="next">${last?L('Bekijk resultaat','Посмотреть результат'):L('Volgende vraag','Следующий вопрос')}</button></div>`;
+ $('#next').onclick=next;$('#next').focus({preventScroll:true});summary()}
+function next(){if(quiz.i<quiz.items.length-1){quiz.i++;renderQ();scrollTo({top:0})}else finish()}
+function finish(){const N=quiz.items.length,sc=quiz.score,need=N===12?10:N===28?25:Math.ceil(N*.8),pass=sc>=need;
+ st.h.unshift({d:Date.now(),n:N,c:sc});st.h=st.h.slice(0,30);save();
+ const miss=quiz.miss;quiz=null;
+ $('#v-toets').innerHTML=`<h2>Resultaat<span class="ru">Результат</span></h2><div class="panel"><div class="res ${pass?'pass':'fail'}">${sc} / ${N}</div>
+ <p style="font-size:19px;font-weight:700;margin:10px 0 0">${pass?L(`Geslaagd! (minimaal ${need} goed)`,`Сдано! (нужно минимум ${need})`):L(`Nog niet geslaagd: je hebt ${need} goed nodig.`,`Пока не сдано: нужно ${need} правильных.`)}</p>
+ <div class="row" style="margin-top:16px"><button class="btn" id="again">Nieuwe toets<span class="ru">Новый тест</span></button>${miss.length?`<button class="btn ghost" id="redo">Fouten herhalen<span class="ru">Повторить ошибки</span></button>`:''}</div>
+ ${miss.length?`<h3 style="margin-top:22px">${L('Jouw fouten','Ваши ошибки')}</h3><div class="mist">${miss.map(m=>`<div class="it">${m.img||(m.id.startsWith('s:')?SM[m.id.slice(2)].svg:'')}<div><div>${L(m.q[0],m.q[1])}</div><div style="margin-top:4px"><b>${L('Juist:','Правильно:')}</b> ${m.id.startsWith('s:')?L(SM[m.id.slice(2)].nl,SM[m.id.slice(2)].ru):m.ans}</div></div></div>`).join('')}</div>`:''}</div>`;
+ $('#again').onclick=renderSetup;if(miss.length)$('#redo').onclick=()=>startQuiz([...new Set(miss.map(m=>m.id))],miss.length);summary()}
+document.addEventListener('keydown',e=>{if(!quiz||$('#v-toets').hidden||e.target.tagName==='INPUT')return;
+ if(!quiz.done&&/^[1-4]$/.test(e.key)){const i=+e.key-1;if(i<quiz.items[quiz.i].opts.length)answer(i)}
+ else if(quiz.done&&e.key==='Enter'&&document.activeElement?.id!=='next'){e.preventDefault();next()}});
+
+/* ---------- progress ---------- */
+function renderProg(){const ids=allIds(),k=ids.filter(known).length,seen=ids.filter(id=>{const x=stat(id);return x.c+x.w>0}).length;
+ const tot=Object.values(st.s).reduce((a,x)=>[a[0]+x.c,a[1]+x.c+x.w],[0,0]);
+ const rows=[...Object.entries(CATS).map(([c,[n,r]])=>{const l=S.filter(s=>s.cat===c).map(s=>'s:'+s.id);return [`${c} · ${n}`,r,l]}),
+  ...RULES.filter(r=>Q.some(q=>q.t===r.id)).map(r=>[r.t[0],r.t[1],Q.filter(q=>q.t===r.id).map(q=>'r:'+q.id)])];
+ const weak=ids.filter(id=>stat(id).w>0&&!known(id)).sort((a,b)=>stat(b).w-stat(a).w).slice(0,10);
+ const nm=id=>id.startsWith('s:')?(s=>[s.svg,L(s.nl,s.ru)])(SM[id.slice(2)]):(q=>['',L(q.q[0],q.q[1])])(Q.find(x=>x.id===id.slice(2)));
+ const fmt=d=>new Date(d).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ $('#v-voortgang').innerHTML=`<h2>Voortgang<span class="ru">Прогресс обучения</span></h2>
+ <div class="kpis"><div class="kpi"><b>${k}/${ids.length}</b>${L('beheerst','освоено')}</div><div class="kpi"><b>${seen}</b>${L('al geoefend','уже тренировали')}</div><div class="kpi"><b>${tot[1]?Math.round(tot[0]/tot[1]*100):0}%</b>${L('antwoorden goed','верных ответов')}</div><div class="kpi"><b>${st.h.length}</b>${L('toetsen gemaakt','тестов пройдено')}</div></div>
+ <div class="panel"><h3>${L('Per onderwerp (beheerst)','По темам (освоено)')}</h3><div class="cats">${rows.map(([n,r,l])=>{const m=l.filter(known).length,p=l.length?m/l.length*100:0;return `<div class="cat"><div>${L(n,r)}</div><div class="meter${p===100?' g':''}"><i style="width:${p}%"></i></div><div class="num">${m}/${l.length}</div></div>`}).join('')}</div></div>
+ <div class="info"><div class="panel"><h3>${L('Zwakke punten','Слабые места')}</h3>${weak.length?`<div class="mist" style="margin-top:0">${weak.map(id=>{const [img,t]=nm(id);return `<div class="it">${img}<div>${t}<div style="font-size:13px;color:var(--mut)">${stat(id).w}× ${L('fout','ошибок')}</div></div></div>`}).join('')}</div><div class="row" style="margin-top:12px"><button class="btn" id="pweak">Oefen mijn fouten<span class="ru">Тренировать ошибки</span></button></div>`:`<p>${L('Nog geen fouten. Maak een toets om te beginnen.','Ошибок пока нет. Пройдите тест, чтобы начать.')}</p>`}</div>
+ <div class="panel"><h3>${L('Laatste toetsen','Последние тесты')}</h3>${st.h.length?`<table><thead><tr><th>${L('Datum','Дата')}</th><th class="r">${L('Score','Счёт')}</th></tr></thead><tbody>${st.h.slice(0,10).map(h=>`<tr><td>${fmt(h.d)}</td><td class="r">${h.c} / ${h.n}</td></tr>`).join('')}</tbody></table>`:`<p>${L('Nog geen toetsen gemaakt.','Тестов пока нет.')}</p>`}
+ <div class="row" style="margin-top:14px"><button class="btn ghost" id="reset">Voortgang wissen<span class="ru">Сбросить прогресс</span></button></div><div id="rconf"></div></div></div>`;
+ const pw=$('#pweak');if(pw)pw.onclick=()=>{startQuiz(weak,Math.max(weak.length,6));location.hash='toets'};
+ $('#reset').onclick=()=>{$('#rconf').innerHTML=`<div class="ex no"><b>${L('Alles wissen?','Удалить всё?')}</b>${L('Dit kan niet ongedaan worden gemaakt.','Это нельзя отменить.')}<div class="row" style="margin-top:10px"><button class="btn" id="yes" style="background:var(--red)">Ja, wissen<span class="ru">Да, удалить</span></button><button class="btn ghost" id="no">Annuleren<span class="ru">Отмена</span></button></div></div>`;
+  $('#yes').onclick=()=>{st={s:{},h:[]};save();renderProg();summary()};$('#no').onclick=()=>{$('#rconf').innerHTML=''}}}
+
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
