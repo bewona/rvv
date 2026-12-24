@@ -102,7 +102,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px 6px;b
 [hidden]{display:none!important}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px;margin:0}
 .keybox #keywords b{display:inline}.keybox #keywords .ru{font-size:.85em}
-.words .w{background:var(--card);border-radius:12px;padding:10px 14px;border-left:4px solid var(--line)}
+.words .w{background:var(--card);border-radius:12px;padding:10px 14px;border-left:4px solid var(--line);display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:12px;align-items:center}
+.words .wi{grid-row:span 2;width:64px;height:64px}.words .wi svg{width:100%;height:100%}
+.words dt{align-self:end}.words dd{align-self:start}
 .words .w.key{border-left-color:var(--blue)}
 .words dt{font-weight:700}.words dd{margin:2px 0 0;color:var(--mut)}
 .words .badge{margin-left:6px;color:var(--blue);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
@@ -537,6 +539,34 @@ $('#strip').innerHTML=['B6','B1','A1','G5','J14','E2'].map(i=>SM[i].svg).join(''
 
 /* ---------- vocabulary (CBR exam terms) ---------- */
 // [nl, ru, key]: key = the exam interpreter does not translate this word, so it must be known.
+const WIMG={"aanhangwagen":"trailer","achteruitrijden":"reverse","achterruitverwarming":"defrost","ademanalyse":"breath","adviessnelheid":"s:A4","afrit (nummer)":"s:K2",
+"antiblokkeersysteem (ABS)":"abs","APK":"apk","aquaplaning":"aqua","autogordel":"belt3","autopech":"breakdown","autosnelweg":"s:G1","autoweg":"s:G3",
+"bandenspanning":"pressure","bebouwde kom":"s:H1","beginnend bestuurder":"learner","berm":"berm","blaastest":"breath","blikschade":"dent","blokmarkering":"blockmark",
+"brandstofverbruik":"fuel","brommobiel":"microcar","(goed afgestelde) buitenspiegel":"mirror","busstrook":"s:F13",
+"carpooler":"s:E13","claxonneren":"horn","CO₂-uitstoot":"co2","cruise control":"cruise",
+"dagrijlicht":"drl","dashboard":"dash","dode hoek":"blind","doodlopende weg":"s:L8","doorgaande rijbaan":"s:L7","(bevorderen van de) doorstroming":"flow","driepuntsgordel":"belt3",
+"(lichte) Educatieve Maatregel Alcohol en verkeer (LEMA/EMA)":"course","Educatieve Maatregel Gedrag en verkeer (EMG)":"course2","eenrichtingsweg":"s:C3","erf":"s:G5",
+"fietsdrager":"bikerack","fietsstrook":"bikelane","filevorming":"s:J33",
+"gehandicaptenvoertuig":"s:E6","geluidssignaal":"horn","geslotenverklaring":"s:C1","gevarendriehoek":"warntri",
+"handheld bellen":"phoneHand","handsfree bellen":"phoneFree","hectometerbordje":"hecto","heupgordel":"lapbelt",
+"identiteit":"id","invoegstrook":"merge","joint":"joint","joyriden":"joyride",
+"kentekenbewijs":"regcard","kentekenplaat":"plate","knippersignaal":"blinker","landbouwvoertuig":"s:C8",
+"(weg)markering":"marking","matrixbord":"s:A3","maximumsnelheid":"s:A1","milieu":"leaf","militaire colonne":"convoy","motorfiets":"s:C11","motorrijder":"rider",
+"motorrijtuig":"motorized","motorvoertuig":"s:C6","navigatiesysteem":"nav",
+"(verkeers)ongeval":"s:J34","omleidingsroute":"s:K9","oplettendheid":"eye","optische en geluidssignalen":"lightsound","overstekende kinderen":"s:J21","overweg":"s:J11","overwegbomen":"s:J10",
+"parkeergelegenheid":"s:E4","parkeerschijf(-zone)":"s:E10","passagier":"passenger","pechhulpdienst":"tow","personenauto":"car","politiecontrole":"police",
+"reactietijd":"stopwatch","reactievermogen":"react","reflector(en)":"reflector","remweg":"brakedist","reserveband":"spare","richtingaanwijzer":"blinker",
+"(verhoogde) rijbaanscheiding":"divider","rijbaanversmalling":"s:J17","(ontzegging van de) rijbevoegdheid":"nolicense","rijgedrag":"steer","rijontzegging":"nolicense",
+"rijrichting":"s:D4","rijvaardigheid":"skill","rijverbod":"nodrive","ruitensproeiervloeistof":"washer","ruiter":"s:G9",
+"schadeformulier":"form","skeelers":"skate","slachtoffer":"injured","slagbomen":"s:J10","slijtage":"tread","slipgevaar":"s:J20","snelheidscontrole":"camera","snorfiets":"snor",
+"speed pedelec":"pedelec","speekseltest":"swab","spitsstrook":"peaklane","splitsing":"s:L6","spoorvorming":"ruts","stopafstand":"stopdist","suggestiestrook":"suggest","symbool":"symbol",
+"taxistandplaats":"s:E5","tegenpartij":"twocars","toerental":"rpm","touringcar":"coach","tramkruising":"s:J14","trottoir":"sidewalk","turborotonde":"turbo",
+"uitrijstrook":"exitlane","uitrit":"driveway","uitvaartstoet":"funeral","uitwijkplaats":"s:L20","uitwijkroute":"s:K9",
+"veegwagen":"sweeper","veerpont":"ferry","veiligheidshamer":"hammer","verdrijvingsvlak":"chevrons","vergunninghouders":"s:E9","verkeersdrempel":"s:J38","verkeerslicht":"s:J32",
+"verkeersregelaar":"officer","verkeerssituatie":"junction","vertraging":"clock","viaducten":"viaduct","vluchthaven":"refuge","vluchtstrook":"shoulder",
+"voetgangersoversteekplaats":"s:L2","vooraanduiding":"s:K5","voorrangskruispunt":"s:B3","voorrangsvoertuig":"siren","voorsorteerstrook":"s:L4",
+"waarschuwingslichten":"hazard","weersomstandigheden":"weather","Wegenwacht":"tow","weggebruiker":"users","wegligging":"grip","wegomleiding":"s:K9","wegversmalling":"s:J17",
+"wegwerkzaamheden":"s:J16","winterbanden":"snowtire","zijwind":"s:J31","zomerbanden":"suntire","zone":"s:A1z"};
 const WORDS=[
 ["aanhangwagen","прицеп"],["achteruitrijden","ехать задним ходом"],["achterruitverwarming","обогрев заднего стекла"],
 ["ademanalyse","анализ выдыхаемого воздуха (алкотест)"],["adviessnelheid","рекомендуемая скорость"],["afrit (nummer)","съезд с автомагистрали (номер съезда)"],
@@ -589,7 +619,130 @@ const WORDS=[
 ["waarschuwingslichten","аварийная сигнализация"],["weersomstandigheden","погодные условия"],["Wegenwacht","дорожная помощь ANWB"],["weggebruiker","участник дорожного движения"],
 ["wegligging","устойчивость машины на дороге"],["wegomleiding","объезд"],["wegversmalling","сужение дороги"],["wegwerkzaamheden","дорожные работы"],["winterbanden","зимние шины"],
 ["zijwind","боковой ветер"],["zomerbanden","летние шины"],["zone","зона"],
-].map(([nl,ru,key],i)=>({id:'w'+i,nl,ru,key:!!key,letter:nl.replace(/^\([^)]*\)\s*/,'')[0].toUpperCase()}));
+].map(([nl,ru,key],i)=>({id:'w'+i,nl,ru,key:!!key,img:WIMG[nl]||'',letter:nl.replace(/^\([^)]*\)\s*/,'')[0].toUpperCase()}));
+/* ---------- pictures for the vocabulary: a sign from the RVV where there is one, else a drawn icon ---------- */
+const WI=(()=>{
+const I='#1b2a41',Rd='#5b6573',Gr='#1f9d55',Or='#f08c00',Sk='#cfe0f7',Gs='#7cc47f';
+const T=(b,bg='#eaf1fb')=>`<svg viewBox="0 0 100 100" role="img"><rect x="2" y="2" width="96" height="96" rx="18" fill="${bg}"/>${b}</svg>`;
+const road=(y=62,h=26)=>`<rect x="2" y="${y}" width="96" height="${h}" fill="${Rd}"/>`;
+const dash=(y)=>`<path d="M6 ${y}h88" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 7"/>`;
+const car=(x,y,s=.7,c=I,flip=0)=>g(x,y,s,P.car,c,0).replace('scale('+s+')',`scale(${flip?-s:s} ${s})`);
+const top=(x,y,rot=0,c=B)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-8" y="-14" width="16" height="28" rx="5" fill="${c}"/><rect x="-6" y="-8" width="12" height="6" rx="1.5" fill="#cfe3ff"/><rect x="-6" y="5" width="12" height="4" rx="1.5" fill="#cfe3ff"/></g>`;
+const tire=(cx,cy,r,tread=1)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#22262e"/>${tread?[...Array(12)].map((_,i)=>{const a=i*30*Math.PI/180;return `<path d="M${cx+Math.cos(a)*(r-1)} ${cy+Math.sin(a)*(r-1)}L${cx+Math.cos(a)*(r-6)} ${cy+Math.sin(a)*(r-6)}" stroke="#555c68" stroke-width="3"/>`}).join(''):''}<circle cx="${cx}" cy="${cy}" r="${r*.45}" fill="#aeb6c2"/><circle cx="${cx}" cy="${cy}" r="${r*.15}" fill="#22262e"/>`;
+const ped=(x,y,s=.8,c=I)=>g(x,y,s,P.ped,c);
+const no=(x=74,y=26,r=14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${R}" stroke-width="4"/><path d="M${x-r*.5} ${y-r*.5}l${r} ${r}M${x+r*.5} ${y-r*.5}l${-r} ${r}" stroke="${R}" stroke-width="4" stroke-linecap="round"/>`;
+const ok=(x=76,y=24,r=13)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${Gr}"/><path d="M${x-6} ${y}l4 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+const t=(s,x,y,sz,c=I,w=800)=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${c}" font-family="Overpass,Arial,sans-serif" font-weight="${w}" text-anchor="middle">${s}</text>`;
+const card=(x,y,w,h,c='#fff',inner='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}" stroke="${I}" stroke-width="2.5"/>${inner}`;
+const gauge=(cx,cy,r,a)=>`<path d="M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="${I}" stroke-width="5"/>${[...Array(7)].map((_,i)=>{const q=Math.PI*(1-i/6);return `<path d="M${cx+Math.cos(q)*(r-3)} ${cy-Math.sin(q)*(r-3)}L${cx+Math.cos(q)*(r-9)} ${cy-Math.sin(q)*(r-9)}" stroke="${I}" stroke-width="2.5"/>`}).join('')}<path d="M${cx} ${cy}L${cx+Math.cos(a)*(r-6)} ${cy-Math.sin(a)*(r-6)}" stroke="${R}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="${I}"/>`;
+const belt=(lap,diag)=>`<circle cx="50" cy="24" r="9" fill="${I}"/><path d="M34 86V50q0-12 16-12t16 12v36z" fill="${I}"/><path d="M28 90h44" stroke="${I}" stroke-width="5"/>${diag?`<path d="M36 40L66 76" stroke="${R}" stroke-width="7" stroke-linecap="round"/>`:''}${lap?`<path d="M30 74h40" stroke="${R}" stroke-width="7" stroke-linecap="round"/>`:''}`;
+const phone=(x,y)=>`<rect x="${x}" y="${y}" width="22" height="38" rx="4" fill="${I}"/><rect x="${x+3}" y="${y+5}" width="16" height="25" rx="1" fill="#8fb7ff"/>`;
+const license=(x)=>card(18,24,64,42,'#f3d6e4',`<rect x="24" y="30" width="16" height="20" rx="2" fill="#c995b0"/>${t('B',62,56,22,I)}`)+(x?no(76,70,13):'');
+const icons={
+trailer:road()+car(36,56,.62)+`<path d="M56 60h8" stroke="${I}" stroke-width="3"/><rect x="62" y="40" width="30" height="18" rx="2" fill="${Or}"/>${tire(77,62,6,0)}`,
+reverse:road()+car(56,56,.7)+`<path d="M34 30H12m8-9-9 9 9 9" fill="none" stroke="${R}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+defrost:`<rect x="16" y="28" width="68" height="44" rx="8" fill="none" stroke="${Or}" stroke-width="6"/>`+[36,50,64].map(x=>`<path d="M${x} 38q-5 6 0 12t0 12" fill="none" stroke="${Or}" stroke-width="5" stroke-linecap="round"/>`).join(''),
+breath:`<rect x="34" y="26" width="30" height="56" rx="8" fill="${I}"/><rect x="39" y="34" width="20" height="14" rx="2" fill="#9cf0b5"/>${t('0.0',49,45,10,I)}<rect x="44" y="10" width="10" height="18" rx="3" fill="#fff" stroke="${I}" stroke-width="2.5"/><path d="M22 20q-6 6 0 12M14 16q-10 10 0 20" fill="none" stroke="${B}" stroke-width="3.5" stroke-linecap="round"/>`,
+abs:`<circle cx="50" cy="50" r="26" fill="none" stroke="${Or}" stroke-width="6"/><path d="M18 30q-8 20 0 40M82 30q8 20 0 40" fill="none" stroke="${Or}" stroke-width="5" stroke-linecap="round"/>${t('ABS',50,59,20,Or)}`,
+apk:card(24,16,52,70,'#fff',`<rect x="38" y="11" width="24" height="10" rx="3" fill="${I}"/>${[34,48,62].map(y=>`<path d="M32 ${y}l4 4 7-8" fill="none" stroke="${Gr}" stroke-width="3.5" stroke-linecap="round"/><path d="M48 ${y}h20" stroke="#9aa3b2" stroke-width="3.5" stroke-linecap="round"/>`).join('')}${t('APK',50,80,12,B)}`),
+aqua:tire(50,42,24)+`<path d="M8 74q7-6 14 0t14 0 14 0 14 0 14 0 14 0M8 86q7-6 14 0t14 0 14 0 14 0 14 0 14 0" fill="none" stroke="${B}" stroke-width="4"/>`,
+belt3:belt(1,1), lapbelt:belt(1,0),
+breakdown:road()+car(46,56,.72)+`<path d="M44 40l12-14" stroke="${I}" stroke-width="3"/><path d="M58 14q10 2 8 12l14 14-5 5-14-14q-10 2-12-8l6 4 5-5z" fill="${Or}"/>`,
+pressure:`<path d="M24 76q-10-28 4-50h44q14 22 4 50z" fill="none" stroke="${Or}" stroke-width="6" stroke-linejoin="round"/><path d="M20 82h60" stroke="${Or}" stroke-width="6" stroke-dasharray="7 5"/>${t('!',50,64,30,Or)}`,
+learner:license(0)+`<path d="M50 90V74" stroke="${Gr}" stroke-width="4"/><path d="M50 78q-12-2-14-12 12 0 14 12zM50 76q10-4 16-14-12-2-16 14z" fill="${Gs}"/>`,
+berm:road(40,30)+dash(55)+`<rect x="2" y="70" width="96" height="28" fill="${Gs}"/><path d="M2 70h96" stroke="#fff" stroke-width="3"/>`+[14,34,58,82].map(x=>`<path d="M${x} 86l3-8 3 8M${x+8} 92l3-7 3 7" stroke="#3b8f3e" stroke-width="2.5" fill="none"/>`).join(''),
+dent:car(50,58,.95)+`<path d="M62 46l5 6-6 3 6 5" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M78 30l4-8M84 36l8-3M72 28l-1-8" stroke="${R}" stroke-width="3" stroke-linecap="round"/>`,
+blockmark:road(30,50)+`<path d="M6 55h88" stroke="#fff" stroke-width="6" stroke-dasharray="7 5"/>`+`<path d="M6 36h88M6 74h88" stroke="#fff" stroke-width="2.5"/>`,
+fuel:`<rect x="24" y="22" width="34" height="62" rx="4" fill="${I}"/><rect x="30" y="30" width="22" height="16" rx="2" fill="#fff"/><path d="M58 40h8q6 0 6 6v26q0 6 5 6t5-6V36l-8-8" fill="none" stroke="${I}" stroke-width="4"/><path d="M18 86h46" stroke="${I}" stroke-width="5"/><path d="M41 54q-7 9 0 14 7-5 0-14z" fill="${Or}"/>`,
+microcar:road()+g(46,52,.8,`<path d="M-22 12V-4q0-14 14-18h12q14 4 16 18v16z"/><circle cx="-12" cy="13" r="6"/><circle cx="12" cy="13" r="6"/>`,B)+`<circle cx="76" cy="26" r="15" fill="#fff" stroke="${R}" stroke-width="4"/>${t('45',76,32,15)}`,
+mirror:`<path d="M20 74L36 56" stroke="${I}" stroke-width="7" stroke-linecap="round"/><path d="M30 30q2-12 16-12h30q10 0 10 10v20q0 14-14 14H40q-12 0-10-12z" fill="${I}"/><path d="M38 32q2-6 10-6h24q6 0 6 6v12q0 8-8 8H44q-8 0-7-8z" fill="${Sk}"/>${car(60,46,.25,'#7b8aa0')}`,
+horn:`<circle cx="40" cy="50" r="26" fill="none" stroke="${I}" stroke-width="7"/><circle cx="40" cy="50" r="10" fill="${I}"/><path d="M20 58h40" stroke="${I}" stroke-width="6"/><path d="M72 38q6 12 0 24M80 30q11 20 0 40M88 24q15 26 0 52" fill="none" stroke="${Or}" stroke-width="4" stroke-linecap="round"/>`,
+co2:car(30,66,.55)+`<circle cx="60" cy="44" r="12" fill="#9aa3b2"/><circle cx="74" cy="36" r="15" fill="#b7bec9"/><circle cx="64" cy="26" r="11" fill="#9aa3b2"/>${t('CO₂',70,42,14,I)}`,
+cruise:gauge(50,62,32,Math.PI*.35)+`<path d="M30 80h40" stroke="${I}" stroke-width="4"/><path d="M68 22a22 22 0 1 1-14-6" fill="none" stroke="${Gr}" stroke-width="5" stroke-linecap="round"/><path d="M48 10l8 6-8 6" fill="none" stroke="${Gr}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+drl:`<path d="M20 40q0-14 14-14h8q8 0 8 10v28q0 10-8 10h-8q-14 0-14-14z" fill="${Gr}"/>`+[34,50,66].map(y=>`<path d="M58 ${y}h26" stroke="${Gr}" stroke-width="6" stroke-linecap="round"/>`).join(''),
+dash:`<rect x="8" y="26" width="84" height="50" rx="12" fill="${I}"/>`+gauge(32,60,16,2.2).replace(new RegExp(I,'g'),'#fff')+gauge(68,60,16,.8).replace(new RegExp(I,'g'),'#fff')+`<circle cx="50" cy="38" r="3" fill="${Or}"/>`,
+blind:`<rect x="2" y="2" width="96" height="96" rx="18" fill="${Rd}"/><path d="M50 8v84" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 7"/><path d="M36 52L8 70V96h40z" fill="${R}" opacity=".45"/>`+top(68,40,0,B)+top(28,80,0,Or),
+flow:road(30,50)+dash(55)+car(24,48,.36,'#fff')+car(56,48,.36,'#fff')+car(88,48,.36,'#fff')+car(36,78,.36,'#fff',1)+car(72,78,.36,'#fff',1)+`<path d="M8 22h70m-8-7 9 7-9 7" fill="none" stroke="${Gr}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+course:`<path d="M14 30q18-8 36 0v52q-18-8-36 0zM86 30q-18-8-36 0v52q18-8 36 0z" fill="#fff" stroke="${I}" stroke-width="3" stroke-linejoin="round"/><path d="M58 40l4 14q0 6-6 6h0q-6 0-6-6l4-14z" fill="${Or}" opacity=".85"/><path d="M56 60v12M50 72h12" stroke="${I}" stroke-width="2.5"/><path d="M22 42h20M22 50h20M22 58h14" stroke="#9aa3b2" stroke-width="3"/>`,
+course2:`<path d="M14 30q18-8 36 0v52q-18-8-36 0zM86 30q-18-8-36 0v52q18-8 36 0z" fill="#fff" stroke="${I}" stroke-width="3" stroke-linejoin="round"/>${car(68,58,.32)}<path d="M22 42h20M22 50h20M22 58h14" stroke="#9aa3b2" stroke-width="3"/>`,
+bikerack:road()+car(40,56,.65)+`<path d="M62 50h10" stroke="${I}" stroke-width="3"/>`+g(80,42,.45,P.bike,Or),
+bikelane:road(30,60)+`<rect x="2" y="68" width="96" height="22" fill="#c0504d"/><path d="M2 68h96" stroke="#fff" stroke-width="3" stroke-dasharray="8 5"/>`+g(50,78,.35,P.bike,'#fff')+car(30,56,.4,'#fff'),
+warntri:`<path d="M50 14L88 82H12z" fill="none" stroke="${R}" stroke-width="10" stroke-linejoin="round"/><path d="M50 34L70 70H30z" fill="none" stroke="${Or}" stroke-width="3"/><path d="M30 86l-6 8M70 86l6 8" stroke="${I}" stroke-width="3"/>`,
+phoneHand:phone(36,20)+`<path d="M30 52q-6 8 0 22l8 12h20l6-18-10-6" fill="#e8b48f"/>`+no(76,24,13),
+phoneFree:`<path d="M24 56v-8q0-26 26-26t26 26v8" fill="none" stroke="${I}" stroke-width="6"/><rect x="16" y="52" width="14" height="24" rx="5" fill="${I}"/><rect x="70" y="52" width="14" height="24" rx="5" fill="${I}"/><path d="M77 76q0 12-16 12h-6" fill="none" stroke="${I}" stroke-width="4"/>`+ok(50,52,12),
+hecto:`<path d="M50 60v32" stroke="${I}" stroke-width="5"/><rect x="24" y="16" width="52" height="46" rx="5" fill="#fff" stroke="#2e8b57" stroke-width="5"/>${t('A2',50,34,12,'#2e8b57')}${t('12,4',50,54,18,I)}`,
+id:card(14,26,72,48,'#fff',`<circle cx="32" cy="44" r="7" fill="#9aa3b2"/><path d="M22 64q0-12 10-12t10 12z" fill="#9aa3b2"/><path d="M50 40h26M50 50h26M50 60h16" stroke="${I}" stroke-width="3.5" stroke-linecap="round"/><rect x="14" y="26" width="72" height="9" rx="4" fill="${B}"/>`),
+merge:road(24,64)+`<path d="M2 56h50l30-20" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/>`+`<path d="M22 74q30 0 44-24" fill="none" stroke="${Gr}" stroke-width="6" stroke-linecap="round"/><path d="M58 46l9 3 1-10" fill="none" stroke="${Gr}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+joint:`<path d="M14 70L74 40" stroke="#f4efe6" stroke-width="12" stroke-linecap="round"/><path d="M14 70L74 40" stroke="#d8cdb8" stroke-width="12" stroke-dasharray="2 10" opacity=".7"/><circle cx="76" cy="39" r="5" fill="${Or}"/><path d="M80 28q4-8 0-14M86 30q6-10 0-20" fill="none" stroke="#9aa3b2" stroke-width="3" stroke-linecap="round"/>`+no(26,28,13),
+joyride:road()+car(40,56,.7)+`<circle cx="74" cy="28" r="9" fill="none" stroke="${Or}" stroke-width="5"/><path d="M80 34l10 10M86 40l-4 4" stroke="${Or}" stroke-width="5" stroke-linecap="round"/>`,
+regcard:card(14,22,72,52,'#fff',`<rect x="14" y="22" width="72" height="12" rx="5" fill="${Gr}"/>${car(36,56,.38)}<path d="M58 46h20M58 54h20M58 62h12" stroke="${I}" stroke-width="3" stroke-linecap="round"/>`),
+plate:`<rect x="8" y="34" width="84" height="32" rx="5" fill="#f7c600" stroke="${I}" stroke-width="3"/><rect x="11" y="37" width="13" height="26" rx="2" fill="${B}"/>${t('NL',17.5,58,8,'#fff')}${t('XX-123-B',57,58,15,I)}`,
+blinker:`<path d="M14 50l20-20v12h10v16H34v12z" fill="${Or}"/><path d="M86 50L66 30v12H56v16h10v12z" fill="${Or}"/><path d="M50 22v-8M50 86v-8" stroke="${Or}" stroke-width="4" stroke-linecap="round"/>`,
+marking:road(8,84)+`<path d="M24 8v84M76 8v84" stroke="#fff" stroke-width="3"/><path d="M50 8v84" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/><path d="M60 70l0-16-6 7m6-7 6 7" fill="none" stroke="#fff" stroke-width="3"/>`,
+leaf:`<path d="M50 86V40" stroke="#3b8f3e" stroke-width="5"/><path d="M50 60q-30-4-30-36 30 0 30 36zM50 52q26-6 30-34-30 2-30 34z" fill="${Gs}"/><circle cx="50" cy="50" r="38" fill="none" stroke="#3b8f3e" stroke-width="3" stroke-dasharray="4 6"/>`,
+convoy:road()+[18,50,82].map(x=>g(x,56,.42,`<path d="M-32 8V-20H6V8zM9 8V-9h10l9 9v8z"/><circle cx="-21" cy="9" r="6.5"/><circle cx="18" cy="9" r="6.5"/>`,'#4b5d3a')).join('')+`<path d="M38 30h24" stroke="${Or}" stroke-width="4" stroke-dasharray="5 4"/>`,
+rider:g(50,58,.95,P.moto,I)+`<circle cx="50" cy="28" r="9" fill="${R}"/><path d="M46 36l-4 12h10z" fill="${I}"/>`,
+motorized:road()+car(30,56,.5)+g(72,56,.55,P.moto,I),
+nav:`<rect x="12" y="20" width="76" height="54" rx="8" fill="${I}"/><rect x="18" y="26" width="64" height="42" rx="3" fill="#dce9d8"/><path d="M26 60q10-20 24-14t20-12" fill="none" stroke="${B}" stroke-width="4"/><path d="M70 28q-7 0-7 7 0 5 7 12 7-7 7-12 0-7-7-7z" fill="${R}"/><path d="M40 82h20" stroke="${I}" stroke-width="6"/>`,
+eye:`<path d="M8 50q42-46 84 0-42 46-84 0z" fill="#fff" stroke="${I}" stroke-width="5"/><circle cx="50" cy="50" r="15" fill="${B}"/><circle cx="50" cy="50" r="6" fill="${I}"/><circle cx="55" cy="45" r="3" fill="#fff"/>`,
+lightsound:`<path d="M20 62q0-30 18-30t18 30z" fill="${Or}"/><rect x="16" y="62" width="44" height="8" rx="2" fill="${I}"/><path d="M38 24v-8M16 34l-6-6M60 34l6-6" stroke="${Or}" stroke-width="4" stroke-linecap="round"/><path d="M70 46q6 10 0 20M78 40q11 16 0 32M86 34q16 22 0 44" fill="none" stroke="${B}" stroke-width="4" stroke-linecap="round"/>`,
+passenger:`<path d="M60 88V34q0-10-10-10h-6" fill="none" stroke="${I}" stroke-width="10" stroke-linecap="round"/><path d="M30 88h40" stroke="${I}" stroke-width="10" stroke-linecap="round"/><circle cx="42" cy="34" r="8" fill="${B}"/><path d="M34 46h14l6 24H34z" fill="${B}"/>`+`<path d="M34 48L54 70" stroke="${R}" stroke-width="4"/>`,
+tow:road()+g(34,54,.7,`<path d="M-32 8V-10h16l6-10h18V8z"/><circle cx="-20" cy="9" r="6.5"/><circle cx="2" cy="9" r="6.5"/>`,'#f7c600')+`<path d="M44 40l18 14" stroke="${I}" stroke-width="3"/>`+g(76,60,.45,P.car,I,-10),
+car:road()+car(50,56,.95,B),
+police:road()+car(50,56,.95,'#dfe6ee')+`<path d="M22 54h56" stroke="${B}" stroke-width="5"/><path d="M22 54h56" stroke="#f08c00" stroke-width="2" stroke-dasharray="6 4"/><rect x="44" y="30" width="12" height="7" rx="2" fill="${B}"/>${t('POLITIE',50,50,8,B)}`,
+stopwatch:`<circle cx="50" cy="56" r="30" fill="#fff" stroke="${I}" stroke-width="6"/><rect x="44" y="14" width="12" height="10" rx="2" fill="${I}"/><path d="M50 56V36" stroke="${R}" stroke-width="5" stroke-linecap="round"/><path d="M50 56l12 8" stroke="${I}" stroke-width="4" stroke-linecap="round"/><path d="M76 30l6-6" stroke="${I}" stroke-width="5" stroke-linecap="round"/>`,
+react:`<path d="M54 10L28 54h18L38 90l32-48H52z" fill="${Or}"/>`+`<path d="M14 30q-6 20 0 40M86 30q6 20 0 40" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`,
+reflector:`<rect x="20" y="26" width="60" height="48" rx="10" fill="${R}"/>`+[...Array(4)].map((_,r)=>[...Array(5)].map((_,c)=>`<path d="M${28+c*11} ${34+r*10}l5-4 5 4-5 4z" fill="#ff8a8a"/>`).join('')).join('')+`<path d="M8 18l12 10M8 82l12-10" stroke="${Or}" stroke-width="3" stroke-linecap="round"/>`,
+brakedist:road()+car(74,56,.6)+`<path d="M8 66h48" stroke="#22262e" stroke-width="5" opacity=".7"/><path d="M8 30h50m-8-7 9 7-9 7M8 22v16" fill="none" stroke="${R}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+spare:tire(50,50,32),
+divider:road(8,84)+`<path d="M40 8h20v84H40z" fill="#b7bec9"/><path d="M40 8v84M60 8v84" stroke="#fff" stroke-width="3"/>`+top(22,40,180,'#fff')+top(78,62,0,'#fff'),
+nolicense:license(1),
+steer:`<circle cx="50" cy="50" r="34" fill="none" stroke="${I}" stroke-width="9"/><circle cx="50" cy="50" r="9" fill="${I}"/><path d="M18 46h64M50 58v26" stroke="${I}" stroke-width="8"/>`,
+skill:`<circle cx="44" cy="56" r="28" fill="none" stroke="${I}" stroke-width="8"/><circle cx="44" cy="56" r="7" fill="${I}"/><path d="M18 52h52M44 62v20" stroke="${I}" stroke-width="7"/><path d="M78 12l4 10 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="#f7c600"/>`,
+nodrive:road()+car(44,56,.8)+no(76,26,14),
+washer:`<path d="M10 76q40-70 80 0z" fill="${Sk}" stroke="${I}" stroke-width="4"/><path d="M50 76l-14-26" stroke="${I}" stroke-width="4"/>`+[[30,40],[44,30],[58,34],[70,46]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${B}"/>`).join('')+`<rect x="46" y="74" width="10" height="10" rx="2" fill="${I}"/>`,
+form:card(20,10,60,80,'#fff',`<path d="M28 22h44M28 30h30" stroke="${I}" stroke-width="3"/>`+car(37,56,.28,B)+car(63,56,.28,Or,1)+`<path d="M50 44v26" stroke="#9aa3b2" stroke-width="2" stroke-dasharray="3 3"/><path d="M28 78h44" stroke="#9aa3b2" stroke-width="3"/>`),
+skate:`<path d="M22 30h22l4 26h32q6 0 6 6v6H22z" fill="${B}"/><path d="M18 76h70" stroke="${I}" stroke-width="5"/>`+[28,44,60,76].map(x=>`<circle cx="${x}" cy="84" r="6" fill="${Or}"/>`).join(''),
+injured:`<rect x="14" y="60" width="72" height="12" rx="4" fill="#fff" stroke="${I}" stroke-width="3"/><circle cx="26" cy="52" r="8" fill="${I}"/><path d="M36 58h36q6 0 6-6H36z" fill="${I}"/><path d="M80 14h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="${R}"/><path d="M20 78v12M80 78v12" stroke="${I}" stroke-width="4"/>`,
+tread:`<rect x="26" y="10" width="48" height="80" rx="10" fill="#22262e"/>`+[...Array(6)].map((_,i)=>`<path d="M32 ${20+i*12}h12M56 ${20+i*12}h12" stroke="#4a515d" stroke-width="5"/>`).join('')+`<path d="M44 10v80" stroke="${R}" stroke-width="3" stroke-dasharray="4 4"/>${t('1,6',50,56,12,'#fff')}`,
+camera:`<path d="M50 90V54" stroke="${I}" stroke-width="6"/><rect x="26" y="20" width="48" height="36" rx="5" fill="#9aa3b2"/><circle cx="42" cy="38" r="10" fill="${I}"/><circle cx="42" cy="38" r="4" fill="${B}"/><rect x="58" y="28" width="10" height="6" rx="2" fill="${Or}"/><path d="M80 18l8-6M82 30h10M80 42l8 6" stroke="${Or}" stroke-width="4" stroke-linecap="round"/>`,
+snor:road()+g(42,54,.9,P.moped,I)+`<rect x="58" y="22" width="34" height="18" rx="3" fill="#4aa3df" stroke="${I}" stroke-width="2"/>${t('25',75,36,12,'#fff')}`,
+pedelec:road()+g(42,54,.85,P.bike,I)+`<rect x="34" y="38" width="16" height="9" rx="2" fill="${Gr}"/><rect x="58" y="16" width="34" height="18" rx="3" fill="#f7c600" stroke="${I}" stroke-width="2"/>${t('45',75,30,12,I)}`,
+swab:`<path d="M30 80L62 30" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M30 80L62 30" stroke="#9aa3b2" stroke-width="2"/><ellipse cx="65" cy="25" rx="7" ry="11" transform="rotate(32 65 25)" fill="#7fb3ff"/><rect x="14" y="70" width="34" height="20" rx="4" fill="${I}"/><rect x="18" y="74" width="26" height="12" rx="2" fill="#fff"/><path d="M24 80h4M34 80h4" stroke="${R}" stroke-width="3"/>`,
+peaklane:road(30,60)+`<path d="M2 60h96" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 7"/><rect x="2" y="66" width="96" height="24" fill="#7b8696"/><rect x="40" y="8" width="22" height="18" rx="2" fill="${I}"/><path d="M47 13l8 8M55 13l-8 8" stroke="${R}" stroke-width="2.5"/><rect x="66" y="8" width="22" height="18" rx="2" fill="${I}"/><path d="M71 18l4 4 7-8" fill="none" stroke="#5ef08a" stroke-width="2.5"/><path d="M76 26v40M50 26v4" stroke="${I}" stroke-width="2"/>`,
+ruts:`<path d="M22 92L40 8h20l18 84z" fill="${Rd}"/><path d="M32 92L44 8M68 92L56 8" stroke="#3d444f" stroke-width="7"/><path d="M28 70h44" stroke="${B}" stroke-width="3" opacity=".6"/>`,
+stopdist:road(62,26)+car(84,58,.4)+`<rect x="8" y="26" width="30" height="14" fill="${Or}"/><rect x="38" y="26" width="34" height="14" fill="${R}"/>${t('reactie',23,52,8)}${t('rem',55,52,8)}<path d="M8 22v22M72 22v22" stroke="${I}" stroke-width="2"/>`,
+suggest:road(8,84)+`<rect x="2" y="8" width="20" height="84" fill="#c0504d"/><rect x="78" y="8" width="20" height="84" fill="#c0504d"/><path d="M22 8v84M78 8v84" stroke="#fff" stroke-width="3" stroke-dasharray="8 8"/>`+top(50,52,0,'#fff'),
+symbol:`<circle cx="30" cy="32" r="16" fill="${R}"/><path d="M70 16l18 32H52z" fill="${Or}"/><rect x="18" y="58" width="26" height="26" rx="4" fill="${B}"/><path d="M70 56l16 16-16 16-16-16z" fill="#f7c600"/>`,
+twocars:road()+car(28,56,.55,B)+car(72,56,.55,Or,1)+`<path d="M46 36l4 8 4-8 4 8" fill="none" stroke="${R}" stroke-width="3"/>`,
+rpm:gauge(50,62,34,Math.PI*.25)+t('×1000',50,84,10)+`<path d="M74 40a30 30 0 0 1 8 22" fill="none" stroke="${R}" stroke-width="5"/>`,
+coach:road()+g(50,54,1.1,P.bus,Gr),
+sidewalk:road(64,34)+`<rect x="2" y="44" width="96" height="20" fill="#c9ced6"/><path d="M2 64h96" stroke="#9aa3b2" stroke-width="4"/>${[20,40,60,80].map(x=>`<path d="M${x} 44v20" stroke="#aeb5bf" stroke-width="2"/>`).join('')}`+ped(50,30,.75),
+turbo:`<rect x="2" y="2" width="96" height="96" rx="18" fill="${Rd}"/><circle cx="50" cy="50" r="18" fill="${Gs}"/><path d="M50 14a36 36 0 0 1 36 36M86 50a36 36 0 0 1-36 36M50 86a36 36 0 0 1-36-36M14 50a36 36 0 0 1 36-36" fill="none" stroke="#fff" stroke-width="3"/><path d="M50 22a28 28 0 0 1 28 28M50 78a28 28 0 0 1-28-28" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1 0"/><path d="M78 50a28 28 0 0 1-12 23M22 50a28 28 0 0 1 12-23" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/>`,
+exitlane:road(30,60)+`<path d="M2 60h50q20 0 46-26" stroke="#fff" stroke-width="2.5" fill="none" stroke-dasharray="9 7"/><path d="M30 76q34 0 54-34" fill="none" stroke="${Gr}" stroke-width="6" stroke-linecap="round"/><path d="M74 42l10-1 1 10" fill="none" stroke="${Gr}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+driveway:road(70,28)+`<path d="M10 70V34l24-18 24 18v36z" fill="#c9a37a"/><rect x="24" y="48" width="20" height="22" fill="#7a5c3e"/>`+car(74,64,.45)+`<path d="M60 84h30m-7-6 7 6-7 6" fill="none" stroke="#fff" stroke-width="3"/>`,
+funeral:road()+g(50,54,1.05,`<path d="M-36 8V-6l8-12h46l14 12h4v14z"/><circle cx="-22" cy="9" r="6.5"/><circle cx="20" cy="9" r="6.5"/>`,'#2b2f36')+`<rect x="-6" y="0" width="0" height="0"/><circle cx="44" cy="44" r="4" fill="#fff"/><circle cx="52" cy="42" r="4" fill="#fff"/><circle cx="48" cy="38" r="4" fill="#f7c600"/>`,
+sweeper:road()+g(48,54,.8,`<path d="M-30 8V-18H2V-6h20l6 14z"/><circle cx="-18" cy="9" r="6.5"/><circle cx="16" cy="9" r="6.5"/>`,Or)+`<circle cx="28" cy="70" r="8" fill="none" stroke="${I}" stroke-width="3" stroke-dasharray="3 2"/>`,
+ferry:`<path d="M2 70h96v28H2z" fill="#6fa8dc"/><path d="M12 62h76l-8 14H20z" fill="#fff" stroke="${I}" stroke-width="3"/>`+car(36,54,.35)+car(64,54,.35,Or)+`<path d="M2 82q8-5 16 0t16 0 16 0 16 0 16 0 16 0" fill="none" stroke="#fff" stroke-width="3"/>`,
+hammer:`<path d="M30 80l30-40" stroke="${I}" stroke-width="9" stroke-linecap="round"/><path d="M46 28l28 20 6-8-28-20z" fill="${R}"/><path d="M80 40l6 4" stroke="${I}" stroke-width="5"/><path d="M14 22l10 6M22 12l4 10M10 34l10 2" stroke="${Or}" stroke-width="3" stroke-linecap="round"/>`,
+chevrons:road(8,84)+`<path d="M30 8L50 40 70 8" fill="#fff" opacity="0"/><clipPath id="wch"><path d="M50 14L74 92H26z"/></clipPath><g clip-path="url(#wch)" stroke="#fff" stroke-width="5">${[...Array(9)].map((_,i)=>`<path d="M20 ${20+i*10}l60 -24"/>`).join('')}</g><path d="M50 14L74 92M50 14L26 92" stroke="#fff" stroke-width="3"/>`,
+officer:`<circle cx="50" cy="22" r="8" fill="${I}"/><path d="M38 12h24v5H38z" fill="${I}"/><path d="M38 34h24v30H38z" fill="#f7c600"/><path d="M38 38L18 20M62 38l20-18" stroke="${I}" stroke-width="7" stroke-linecap="round"/><path d="M42 64v24M58 64v24" stroke="${I}" stroke-width="7" stroke-linecap="round"/><path d="M38 48h24" stroke="#fff" stroke-width="3"/>`,
+junction:`<rect x="2" y="2" width="96" height="96" rx="18" fill="${Gs}"/><path d="M38 2h24v96H38zM2 38h96v24H2z" fill="${Rd}"/>`+top(50,82,0,B)+top(16,50,90,Or)+top(76,44,-90,'#fff')+ped(26,24,.4),
+clock:`<circle cx="50" cy="52" r="32" fill="#fff" stroke="${I}" stroke-width="6"/><path d="M50 52V30M50 52l14 10" stroke="${I}" stroke-width="5" stroke-linecap="round"/><path d="M22 18l-8 8M78 18l8 8" stroke="${R}" stroke-width="6" stroke-linecap="round"/>`,
+viaduct:`<path d="M2 40h96v10H2z" fill="${Rd}"/><path d="M12 50h10v44H12zM45 50h10v44H45zM78 50h10v44H78z" fill="#aeb5bf"/><path d="M2 80h96v18H2z" fill="${Rd}"/>`+car(30,34,.35,B)+car(70,74,.35,Or,1),
+refuge:road(8,84)+`<path d="M60 92V8" stroke="#fff" stroke-width="3"/><path d="M60 26q14 0 20 12v24q-6 12-20 12" fill="#8a93a1" stroke="#fff" stroke-width="3"/>`+top(30,50,0,'#fff')+top(70,50,0,Or)+`<rect x="82" y="44" width="12" height="14" rx="2" fill="${Or}"/>${t('SOS',88,54,5,'#fff')}`,
+shoulder:road(8,84)+`<path d="M70 8v84" stroke="#fff" stroke-width="5"/><path d="M36 8v84" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 7"/>`+top(20,60,0,'#fff')+top(52,30,0,'#fff')+top(84,62,0,Or)+`<path d="M84 34l-6 10h12z" fill="${R}"/>`,
+siren:road()+car(50,56,.9,'#dfe6ee')+`<path d="M22 54h56" stroke="${R}" stroke-width="5"/><path d="M42 30q0-8 8-8t8 8v6H42z" fill="${B}"/><path d="M30 18l6 6M70 18l-6 6M50 6v8" stroke="${B}" stroke-width="4" stroke-linecap="round"/>`,
+hazard:`<rect x="16" y="16" width="68" height="68" rx="12" fill="${I}"/><path d="M50 28L72 68H28z" fill="none" stroke="${R}" stroke-width="7" stroke-linejoin="round"/><path d="M50 44L58 59H42z" fill="none" stroke="${R}" stroke-width="4"/>`,
+weather:`<circle cx="34" cy="34" r="14" fill="#f7c600"/><path d="M34 12v-6M14 34H8M18 18l-4-4" stroke="#f7c600" stroke-width="4" stroke-linecap="round"/><path d="M36 62q-12 0-12-11t13-10q4-12 17-12t17 13q13 0 13 10t-12 10z" fill="#9aa3b2"/>`+[40,54,68].map(x=>`<path d="M${x} 70l-4 12" stroke="${B}" stroke-width="4" stroke-linecap="round"/>`).join(''),
+users:road()+ped(22,52,.6)+g(50,58,.5,P.bike,Or)+car(80,58,.42,B),
+grip:`<path d="M14 98q4-60 46-70t38 4" fill="none" stroke="${Rd}" stroke-width="34"/><path d="M14 98q4-60 46-70t38 4" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="8 7"/>`+top(30,62,30,B),
+snowtire:tire(44,54,30)+`<g stroke="${B}" stroke-width="3" stroke-linecap="round" transform="translate(80 20)"><path d="M0-12v24M-10-6l20 12M-10 6l20-12"/></g>`,
+suntire:tire(44,54,30)+`<circle cx="80" cy="20" r="9" fill="#f7c600"/><g stroke="#f7c600" stroke-width="3" stroke-linecap="round"><path d="M80 4v4M80 32v4M64 20h4M92 20h4"/></g>`,
+};
+return (key)=>{if(key.startsWith('s:')){const s=SM[key.slice(2)];return s?s.svg:''}const b=icons[key];return b?T(b):''};
+})();
+
 
 /* ---------- views ---------- */
 const views=['toets','borden','regels','woorden','voortgang'];
@@ -621,7 +774,7 @@ $('#wq').addEventListener('input',renderWords);
 function visibleWords(){const q=$('#wq').value.trim().toLowerCase();return WORDS.filter(w=>(curLetter==='all'||(curLetter==='key'?w.key:w.letter===curLetter))&&(!q||(w.nl+' '+w.ru).toLowerCase().includes(q)))}
 function renderWords(){const list=visibleWords();
  $('#wordcount').innerHTML=L(`${WORDS.length} woorden uit de CBR-lijst · getoond: ${list.length}`,`${WORDS.length} слов из списка CBR · показано: ${list.length}`);
- $('#wordlist').innerHTML=list.length?list.map(w=>`<div class="w${w.key?' key':''}"><dt lang="nl">${w.nl}${w.key?' <span class="badge">Let op</span>':''}</dt><dd>${w.ru}</dd></div>`).join(''):`<p>${L('Geen woorden gevonden.','Ничего не найдено.')}</p>`}
+ $('#wordlist').innerHTML=list.length?list.map(w=>`<div class="w${w.key?' key':''}">${w.img?`<div class="wi" aria-hidden="true">${WI(w.img)}</div>`:''}<dt lang="nl">${w.nl}${w.key?' <span class="badge">Let op</span>':''}</dt><dd>${w.ru}</dd></div>`).join(''):`<p>${L('Geen woorden gevonden.','Ничего не найдено.')}</p>`}
 
 /* rules view */
 $('#rules').innerHTML=RULES.map(r=>`<article class="rule" id="r-${r.id}">${r.img?`<div class="ill" aria-hidden="true">${r.img}</div>`:''}<h3>${L(r.t[0],r.t[1])}</h3><ul>${r.p.map(p=>`<li>${L(p[0],p[1])}</li>`).join('')}</ul>${r.tip?`<div class="tip"><b>${L('Examentip','Совет к экзамену')}</b>${L(r.tip[0],r.tip[1])}</div>`:''}<div class="row" style="margin-top:12px"><button class="btn ghost" data-rt="${r.id}">Oefen dit onderwerp<span class="ru">Тренировать эту тему</span></button></div></article>`).join('');
