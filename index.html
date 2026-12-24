@@ -100,6 +100,12 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px 6px;b
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:18px}
 .foot{font-size:13px;color:var(--mut);margin-top:32px}
 [hidden]{display:none!important}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px;margin:0}
+.keybox #keywords b{display:inline}.keybox #keywords .ru{font-size:.85em}
+.words .w{background:var(--card);border-radius:12px;padding:10px 14px;border-left:4px solid var(--line)}
+.words .w.key{border-left-color:var(--blue)}
+.words dt{font-weight:700}.words dd{margin:2px 0 0;color:var(--mut)}
+.words .badge{margin-left:6px;color:var(--blue);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 @media(max-width:600px){.q{grid-template-columns:minmax(0,1fr)}.q .vis{min-height:0}.q .vis svg{max-width:150px}.strip svg{width:40px;height:40px}.cat{grid-template-columns:minmax(0,1fr) 56px}.cat .meter{grid-column:1/-1;grid-row:2}.rule .ill{width:80px;height:80px}}
 @media (prefers-reduced-motion:no-preference){.o,.chip{transition:border-color .15s,background .15s}.ex{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style>
@@ -115,6 +121,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px 6px;b
     <button role="tab" data-v="toets">Oefentoets<span class="ru">Тест</span></button>
     <button role="tab" data-v="borden">Verkeersborden<span class="ru">Дорожные знаки</span></button>
     <button role="tab" data-v="regels">Regels in Nederland<span class="ru">Правила в Нидерландах</span></button>
+    <button role="tab" data-v="woorden">Woorden<span class="ru">Словарь</span></button>
     <button role="tab" data-v="voortgang">Voortgang<span class="ru">Прогресс</span></button>
   </nav>
 </header>
@@ -130,6 +137,14 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px 6px;b
   <section id="v-regels" hidden>
     <h2>Typisch Nederlandse regels<span class="ru">Особенности правил дорожного движения в Нидерландах</span></h2>
     <div class="rules" id="rules"></div>
+  </section>
+  <section id="v-woorden" hidden>
+    <h2>Woorden voor het examen<span class="ru">Словарь к экзамену: слова, которые нужно знать по-нидерландски</span></h2>
+    <div class="tip keybox"><b>Let op!<span class="ru">Обратите внимание!</span></b><span id="keywords"></span></div>
+    <p id="wordcount" style="margin:14px 0 12px"></p>
+    <div class="chips" id="letters"></div>
+    <div class="row" style="margin-bottom:16px"><input type="search" id="wq" placeholder="Zoek / поиск: voorrang, обочина…" aria-label="Zoeken / Поиск"></div>
+    <dl class="words" id="wordlist"></dl>
   </section>
   <section id="v-voortgang" hidden></section>
   <p class="foot">Gebaseerd op het RVV 1990 en het CBR-theorie-examen auto (B). De lijst met borden volgt bijlage 1 van het RVV 1990 (wetten.overheid.nl, stand 1 juli 2026). Borden zijn zelf getekend en vereenvoudigd; controleer bij twijfel de officiële afbeeldingen daar. Voortgang wordt alleen in deze browser bewaard.<span class="ru">Основано на RVV 1990 и экзамене CBR по теории (категория B). Список знаков следует приложению 1 к RVV 1990 (wetten.overheid.nl, редакция от 1 июля 2026). Знаки нарисованы упрощённо; при сомнении сверяйтесь с официальными изображениями там же. Прогресс хранится только в этом браузере.</span></p>
@@ -520,11 +535,67 @@ function summary(){const ids=allIds(),k=ids.filter(known).length;
  $('#sum').innerHTML=L(`<b>${k}</b> van ${ids.length} onderdelen beheerst · ${st.h.length} toetsen gemaakt`,`Освоено ${k} из ${ids.length} пунктов · пройдено тестов: ${st.h.length}`)}
 $('#strip').innerHTML=['B6','B1','A1','G5','J14','E2'].map(i=>SM[i].svg).join('');
 
+/* ---------- vocabulary (CBR exam terms) ---------- */
+// [nl, ru, key]: key = the exam interpreter does not translate this word, so it must be known.
+const WORDS=[
+["aanhangwagen","прицеп"],["achteruitrijden","ехать задним ходом"],["achterruitverwarming","обогрев заднего стекла"],
+["ademanalyse","анализ выдыхаемого воздуха (алкотест)"],["adviessnelheid","рекомендуемая скорость"],["afrit (nummer)","съезд с автомагистрали (номер съезда)"],
+["antiblokkeersysteem (ABS)","антиблокировочная система (ABS)"],["APK","обязательный периодический техосмотр (Algemene Periodieke Keuring)",1],
+["aquaplaning","аквапланирование"],["autogordel","ремень безопасности"],["autopech","поломка автомобиля"],["autosnelweg","автомагистраль"],
+["autoweg","автодорога: скоростная дорога, но не автомагистраль",1],
+["bandenspanning","давление в шинах"],["bebouwde kom","населённый пункт (зона застройки)"],["beginnend bestuurder","начинающий водитель"],
+["berm","обочина (полоса вдоль дороги)"],["blaastest","продувка, тест на алкоголь"],["blikschade","повреждение кузова (мелкая авария)"],
+["blokmarkering","блочная (прерывистая) разметка"],["brandstofverbruik","расход топлива"],
+["brommobiel","микроавтомобиль, не быстрее 45 км/ч",1],["(goed afgestelde) buitenspiegel","(правильно настроенное) наружное зеркало"],["busstrook","полоса для автобусов"],
+["carpooler","участник совместных поездок (карпулинг)"],["claxonneren","сигналить, подавать звуковой сигнал"],["CO₂-uitstoot","выбросы CO₂"],["cruise control","круиз-контроль"],
+["dagrijlicht","дневные ходовые огни"],["dashboard","приборная панель"],["dode hoek","мёртвая зона"],["doodlopende weg","тупик"],
+["doorgaande rijbaan","основная проезжая часть"],["(bevorderen van de) doorstroming","(поддержание) плавного движения потока"],["driepuntsgordel","трёхточечный ремень безопасности"],
+["(lichte) Educatieve Maatregel Alcohol en verkeer (LEMA/EMA)","обязательный учебный курс по алкоголю и вождению (лёгкий / обычный)"],
+["Educatieve Maatregel Gedrag en verkeer (EMG)","обязательный учебный курс по поведению на дороге"],
+["eenrichtingsweg","дорога с односторонним движением"],["erf","жилая зона (woonerf)",1],
+["fietsdrager","велобагажник на машине"],["fietsstrook","велополоса"],["filevorming","образование пробки"],
+["gehandicaptenvoertuig","транспортное средство для людей с инвалидностью"],["geluidssignaal","звуковой сигнал"],["geslotenverklaring","запрет въезда (дорога закрыта)"],
+["gevarendriehoek","знак аварийной остановки (треугольник)"],
+["handheld bellen","звонить, держа телефон в руке"],["handsfree bellen","звонить по громкой связи / через гарнитуру"],["hectometerbordje","табличка с отметкой расстояния (каждые 100 м)"],
+["heupgordel","поясной ремень безопасности"],
+["identiteit","личность (удостоверение личности)"],["invoegstrook","полоса разгона (для въезда)"],
+["joint","сигарета с марихуаной"],["joyriden","покататься на чужой машине без разрешения владельца (не кража)"],
+["kentekenbewijs","свидетельство о регистрации автомобиля"],["kentekenplaat","номерной знак"],["knippersignaal","мигающий сигнал (поворотник, аварийка)"],
+["landbouwvoertuig","сельскохозяйственная техника"],
+["(weg)markering","дорожная разметка"],["matrixbord","электронное табло над дорогой"],["maximumsnelheid","максимальная скорость"],["milieu","окружающая среда"],
+["militaire colonne","военная колонна"],["motorfiets","мотоцикл"],["motorrijder","мотоциклист"],["motorrijtuig","механическое транспортное средство"],["motorvoertuig","автотранспортное средство"],
+["navigatiesysteem","навигатор"],
+["(verkeers)ongeval","дорожно-транспортное происшествие (ДТП)"],["omleidingsroute","маршрут объезда"],["oplettendheid","внимательность"],
+["optische en geluidssignalen","световые и звуковые сигналы"],["overstekende kinderen","дети, переходящие дорогу"],["overweg","железнодорожный переезд"],["overwegbomen","шлагбаумы на переезде"],
+["parkeergelegenheid","место для парковки"],["parkeerschijf(-zone)","парковочный диск (зона с диском)"],["passagier","пассажир"],["pechhulpdienst","служба помощи при поломке"],
+["personenauto","легковой автомобиль"],["politiecontrole","полицейская проверка"],
+["reactietijd","время реакции"],["reactievermogen","способность быстро реагировать"],["reflector(en)","световозвращатель(и), катафот(ы)"],["remweg","тормозной путь"],
+["reserveband","запасное колесо"],["richtingaanwijzer","указатель поворота"],["(verhoogde) rijbaanscheiding","(приподнятый) разделитель проезжих частей"],
+["rijbaanversmalling","сужение проезжей части"],["(ontzegging van de) rijbevoegdheid","(лишение) права управлять"],["rijgedrag","манера вождения"],["rijontzegging","лишение права вождения"],
+["rijrichting","направление движения"],["rijvaardigheid","навык вождения"],["rijverbod","запрет управлять"],["ruitensproeiervloeistof","жидкость для омывателя стёкол"],["ruiter","всадник"],
+["schadeformulier","бланк извещения о ДТП (европротокол)"],["skeelers","роликовые коньки"],["slachtoffer","пострадавший"],["slagbomen","шлагбаумы"],["slijtage","износ"],
+["slipgevaar","опасность заноса"],["snelheidscontrole","контроль скорости"],["snorfiets","мопед до 25 км/ч (голубой номер, без шлема)",1],
+["speed pedelec","скоростной электровелосипед (до 45 км/ч)"],["speekseltest","тест слюны (на наркотики)"],
+["spitsstrook","дополнительная полоса, открытая в часы пик"],["splitsing","развилка"],["spoorvorming","колейность"],["stopafstand","остановочный путь"],
+["suggestiestrook","«рекомендательная» велополоса (не обязательная)"],["symbool","символ"],
+["taxistandplaats","стоянка такси"],["tegenpartij","другая сторона (в ДТП)"],["toerental","обороты двигателя"],["touringcar","туристический автобус"],
+["tramkruising","пересечение с трамвайными путями"],["trottoir","тротуар"],["turborotonde","турбокольцо (кольцо со спиральными полосами)"],
+["uitrijstrook","полоса торможения (для съезда)"],["uitrit","выезд (со двора, парковки)"],["uitvaartstoet","похоронная процессия"],["uitwijkplaats","карман для разъезда"],["uitwijkroute","запасной маршрут (объезд)"],
+["veegwagen","подметальная машина"],["veerpont","паром"],["veiligheidshamer","аварийный молоток"],["verdrijvingsvlak","зона с косой штриховкой (заезд запрещён)"],
+["vergunninghouders","владельцы разрешения (парковка по пропуску)"],["verkeersdrempel","лежачий полицейский"],["verkeerslicht","светофор"],["verkeersregelaar","регулировщик"],
+["verkeerssituatie","дорожная ситуация"],["vertraging","задержка"],["viaducten","эстакады, путепроводы"],["vluchthaven","аварийный карман (на автомагистрали)"],
+["vluchtstrook","аварийная полоса"],["voetgangersoversteekplaats","пешеходный переход"],["vooraanduiding","предварительный указатель"],["voorrangskruispunt","перекрёсток с приоритетом"],
+["voorrangsvoertuig","спецтранспорт с приоритетом (полиция, скорая, пожарные)"],["voorsorteerstrook","полоса для перестроения перед поворотом"],
+["waarschuwingslichten","аварийная сигнализация"],["weersomstandigheden","погодные условия"],["Wegenwacht","дорожная помощь ANWB"],["weggebruiker","участник дорожного движения"],
+["wegligging","устойчивость машины на дороге"],["wegomleiding","объезд"],["wegversmalling","сужение дороги"],["wegwerkzaamheden","дорожные работы"],["winterbanden","зимние шины"],
+["zijwind","боковой ветер"],["zomerbanden","летние шины"],["zone","зона"],
+].map(([nl,ru,key],i)=>({id:'w'+i,nl,ru,key:!!key,letter:nl.replace(/^\([^)]*\)\s*/,'')[0].toUpperCase()}));
+
 /* ---------- views ---------- */
-const views=['toets','borden','regels','voortgang'];
+const views=['toets','borden','regels','woorden','voortgang'];
 function show(v){if(!views.includes(v))v='toets';views.forEach(n=>{$('#v-'+n).hidden=n!==v});
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
- if(v==='voortgang')renderProg();if(v==='borden')renderSigns();if(v==='toets'&&!quiz)renderSetup();summary()}
+ if(v==='voortgang')renderProg();if(v==='borden')renderSigns();if(v==='woorden')renderWords();if(v==='toets'&&!quiz)renderSetup();summary()}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v}});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
@@ -538,6 +609,19 @@ function renderSigns(){const list=visibleSigns();
  $('#signcount').innerHTML=L(`Alle ${OFF} borden uit bijlage 1 van het RVV 1990 (stand 1 juli 2026), plus 2 varianten · getoond: ${list.length}`,`Все ${OFF} знаков из приложения 1 к RVV 1990 (редакция от 1 июля 2026) и 2 варианта · показано: ${list.length}. Таблички и указатели направления только для справки, в тест не входят.`);
  $('#signgrid').innerHTML=list.length?list.map(s=>`<article class="sc${known('s:'+s.id)?' m':''}">${s.svg}<span class="code">${s.code}</span><div class="n">${L(s.nl,s.ru)}</div><details><summary>Uitleg<span class="ru">Пояснение</span></summary>${L(s.enl,s.eru)}</details>${known('s:'+s.id)?`<span class="badge">${L('Beheerst','Освоено')}</span>`:''}</article>`).join(''):`<p>${L('Geen borden gevonden.','Знаки не найдены.')}</p>`}
 $('#practCat').addEventListener('click',()=>{const ids=visibleSigns().filter(s=>!s.noq).map(s=>'s:'+s.id);if(!ids.length)return;startQuiz(ids,Math.min(ids.length,20));location.hash='toets'});
+
+/* words view */
+let curLetter='all';
+const LETTERS=[...new Set(WORDS.map(w=>w.letter))];
+const KEYS=WORDS.filter(w=>w.key);
+$('#keywords').innerHTML=L(`Deze woorden vertaalt de tolk op het examen niet: ${KEYS.map(w=>`<b>${w.nl}</b>`).join(', ')}.`,`Эти слова переводчик на экзамене не переводит, их нужно знать самому:<br>${KEYS.map(w=>`<b>${w.nl}</b> — ${w.ru}`).join('<br>')}`);
+$('#letters').innerHTML=[`<button class="chip" data-l="all" aria-pressed="true">Alle<span class="ru">Все</span></button>`,`<button class="chip" data-l="key" aria-pressed="false">Let op!<span class="ru">Без перевода</span></button>`,...LETTERS.map(l=>`<button class="chip" data-l="${l}" aria-pressed="false">${l}</button>`)].join('');
+$('#letters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;curLetter=b.dataset.l;document.querySelectorAll('#letters .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));renderWords()});
+$('#wq').addEventListener('input',renderWords);
+function visibleWords(){const q=$('#wq').value.trim().toLowerCase();return WORDS.filter(w=>(curLetter==='all'||(curLetter==='key'?w.key:w.letter===curLetter))&&(!q||(w.nl+' '+w.ru).toLowerCase().includes(q)))}
+function renderWords(){const list=visibleWords();
+ $('#wordcount').innerHTML=L(`${WORDS.length} woorden uit de CBR-lijst · getoond: ${list.length}`,`${WORDS.length} слов из списка CBR · показано: ${list.length}`);
+ $('#wordlist').innerHTML=list.length?list.map(w=>`<div class="w${w.key?' key':''}"><dt lang="nl">${w.nl}${w.key?' <span class="badge">Let op</span>':''}</dt><dd>${w.ru}</dd></div>`).join(''):`<p>${L('Geen woorden gevonden.','Ничего не найдено.')}</p>`}
 
 /* rules view */
 $('#rules').innerHTML=RULES.map(r=>`<article class="rule" id="r-${r.id}">${r.img?`<div class="ill" aria-hidden="true">${r.img}</div>`:''}<h3>${L(r.t[0],r.t[1])}</h3><ul>${r.p.map(p=>`<li>${L(p[0],p[1])}</li>`).join('')}</ul>${r.tip?`<div class="tip"><b>${L('Examentip','Совет к экзамену')}</b>${L(r.tip[0],r.tip[1])}</div>`:''}<div class="row" style="margin-top:12px"><button class="btn ghost" data-rt="${r.id}">Oefen dit onderwerp<span class="ru">Тренировать эту тему</span></button></div></article>`).join('');
