@@ -375,7 +375,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Robots-Tag", "noindex")
-        self.send_header("Referrer-Policy", "no-referrer")
+        # admin pages keep the origin on their own form posts; everything else sends no referrer at all
+        self.send_header("Referrer-Policy", "same-origin" if self.path.startswith("/admin") else "no-referrer")
         if cors:
             self.send_header("Access-Control-Allow-Origin", "*")
             self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
@@ -408,8 +409,13 @@ class Handler(BaseHTTPRequestHandler):
         return ok
 
     def same_origin(self):
-        src = self.headers.get("Origin") or self.headers.get("Referer") or ""
-        return src == SITE or src.startswith(SITE + "/")
+        # Browsers mark their own form posts; Origin/Referer are the fallback for older ones.
+        if self.headers.get("Sec-Fetch-Site") == "same-origin":
+            return True
+        for src in (self.headers.get("Origin"), self.headers.get("Referer")):
+            if src and (src == SITE or src.startswith(SITE + "/")):
+                return True
+        return False
 
     def do_OPTIONS(self):
         self.send(204, b"", "text/plain", cors=True)
