@@ -1,4 +1,4 @@
-// Builds widget/words.json and widget/signs.json from index.html, so the widget data never drifts from the site.
+// Builds api/data/words.json and api/data/signs.json (served only by personal links) from index.html, so the widget data never drifts from the site.
 // Usage: node tools/build-widget.mjs  (needs puppeteer-core and Google Chrome)
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
@@ -20,7 +20,7 @@ const fix = (s) => s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '
 const words = data.words.map((w) => ({ nl: w.nl, ru: w.ru, ...(w.key ? { key: true } : {}), svg: fix(w.svg) }));
 const signs = data.signs.map((s) => ({ ...s, svg: fix(s.svg) }));
 if (words.some((w) => !w.svg.startsWith('<svg'))) throw new Error('word without picture');
-fs.mkdirSync(root + 'widget', { recursive: true });
-fs.writeFileSync(root + 'widget/words.json', JSON.stringify(words) + '\n');
-fs.writeFileSync(root + 'widget/signs.json', JSON.stringify(signs) + '\n');
+fs.mkdirSync(root + 'api/data', { recursive: true });
+fs.writeFileSync(root + 'api/data/words.json', JSON.stringify(words) + '\n');
+fs.writeFileSync(root + 'api/data/signs.json', JSON.stringify(signs) + '\n');
 console.log(words.length, 'words,', signs.length, 'signs,', signs.filter((s) => s.quiz).length, 'for quiz');

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Виджеты Claude: теория на права (CBR) — личная ссылка</title>
+<style>
+body{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1b2a41;background:#f4f6fa}
+main{max-width:720px;margin:0 auto;padding:0 16px 40px}
+header{background:#0b4ea2;color:#fff;padding:18px 16px;margin:0 -16px 20px}
+h1{font-size:22px;margin:0}
+h2{font-size:18px;margin:26px 0 8px}
+a{color:#0b4ea2}
+code{background:#eaf1fb;padding:1px 5px;border-radius:4px;font-size:15px}
+pre{background:#eaf1fb;padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.4}
+ol.steps{padding:0;margin:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 46px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:#f7c600;font-weight:800;display:flex;align-items:center;justify-content:center}
+.prompt{background:#fff;border-left:5px solid #0b4ea2;border-radius:10px;padding:12px 14px;margin:8px 0 0}
+.prompt p{margin:0 0 10px;overflow-wrap:anywhere}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 16px;background:#0b4ea2;color:#fff}
+.warn{background:#fff7d6;border-radius:10px;padding:10px 14px;font-size:15px}
+.claude{border-top:3px solid #0b4ea2;margin-top:30px;padding-top:6px}
+img.ex{display:block;width:100%;max-width:340px;height:auto;margin:8px 0 14px;border-radius:14px}
+</style>
+</head>
+<body><main>
+<header><h1>Ваши виджеты для теории на права (CBR)</h1></header>
+
+<p>{{NAME}}, это ваша личная ссылка.</p>
+<ol class="steps">
+<li>Откройте приложение Claude на телефоне и начните новый чат.</li>
+<li>Отправьте это сообщение:
+<div class="prompt"><p id="msg">Сделай мне два виджета по инструкции на странице {{BASE}}</p>
+<button type="button" id="copy">Скопировать</button></div></li>
+<li>Claude соберёт виджеты и подскажет, как поставить их на экран.</li>
+</ol>
+<p class="warn">Ссылка работает только {{BURN}} минут после первого открытия и только для вас. Пересылать её не нужно: у другого человека она уже не откроется.<!--MODE:live--> Доступ к виджетам до {{UNTIL}}.<!--/MODE:live--></p>
+
+<section class="claude">
+<h2>Инструкция для Claude</h2>
+<p>Сделай для домашнего экрана два виджета для подготовки к теоретическому экзамену CBR (категория B, Нидерланды): «Слово дня» и «Тест по знакам». Подписи: нидерландский термин и русский перевод. Эта страница личная и скоро перестанет открываться, поэтому прочитай её и нужные данные сейчас целиком.</p>
+
+<!--MODE:live-->
+<h2>Данные: виджет берёт их с сайта</h2>
+<p>Не вшивай списки слов и знаков. Виджет сам загружает содержимое на сегодня:</p>
+<pre>GET {{API}}/today?device=DEVICE_ID</pre>
+<ul>
+<li><code>DEVICE_ID</code>: сгенерируй при сборке один раз случайную строку из 20 латинских букв и цифр и вшей её в виджет как константу. Оба виджета используют один и тот же <code>DEVICE_ID</code>.</li>
+<li>Первый <code>DEVICE_ID</code>, который обратится к <code>/today</code>, привязывается к этой ссылке. Поэтому <b>сам не вызывай <code>/today</code> при сборке</b>. Чтобы посмотреть формат ответа, открой <a href="{{API}}/sample">{{API}}/sample</a>: тот же ответ, без привязки.</li>
+<li>Загружать при показе виджета и не реже раза в день (когда сменилась дата). Последний удачный ответ сохраняй и показывай, если сети нет.</li>
+<li>Ответ JSON, CORS открыт:
+<pre>{ "status": "ok", "date": "2026-12-27", "access_until": "26.01.2027", "days_left": 30,
+  "word": { "nl": "zijwind", "ru": "боковой ветер", "key": false, "svg": "&lt;svg …&gt;" },
+  "quiz": [ { "id": "J31", "svg": "&lt;svg …&gt;",
+              "question": { "nl": "Wat betekent dit bord?", "ru": "Что означает этот знак?" },
+              "options": [ { "nl": "…", "ru": "…" }, { "nl": "…", "ru": "…" }, { "nl": "…", "ru": "…" } ],
+              "answer": 1,
+              "explain": { "nl": "…", "ru": "…" } }, … ],
+  "site": "{{SITE}}/" }</pre></li>
+<li><code>word</code>: слово дня, уже выбрано сервером на сегодня; <code>key: true</code> значит, что переводчик на экзамене это слово не переводит, пометь его «Let op». <code>quiz</code>: 12 вопросов на сегодня, <code>answer</code> — индекс верного варианта.</li>
+<li>Если <code>status</code> не <code>"ok"</code> (например <code>"expired"</code> или <code>"bound"</code>), покажи в виджете текст из <code>message</code> и кнопку со ссылкой <code>renew</code>.</li>
+<li>Мелко внизу виджета теста: «до {access_until}». Когда <code>days_left</code> ≤ 3, жёлтая пометка «Осталось N дн.».</li>
+<li>Картинки <code>svg</code>: готовые самостоятельные SVG (viewBox 0 0 100 100). Если виджет не показывает SVG, преобразуй их на лету в подходящий формат.</li>
+</ul>
+<!--/MODE:live-->
+<!--MODE:embed-->
+<h2>Данные: вшей в виджеты</h2>
+<p>Скачай оба файла полностью сейчас и вшей в виджеты: сеть виджетам не нужна, а ссылки скоро перестанут открываться.</p>
+<ul>
+<li><a href="{{BASE}}/words.json">{{BASE}}/words.json</a>: 155 терминов из официального списка CBR, массив <code>{nl, ru, key?, svg}</code>. <code>key: true</code> у пяти слов (APK, autoweg, brommobiel, erf, snorfiets): переводчик на экзамене их не переводит.</li>
+<li><a href="{{BASE}}/signs.json">{{BASE}}/signs.json</a>: 188 дорожных знаков RVV 1990, массив <code>{id, cat, catNl, catRu, nl, ru, uitleg, poyasnenie, quiz, svg}</code>. <code>uitleg</code>/<code>poyasnenie</code>: что знак значит (nl/ru). <code>quiz: false</code> у знаков, которые слишком похожи на другие: в тесте их не спрашивай.</li>
+</ul>
+<p>Поле <code>svg</code>: готовая самостоятельная картинка (viewBox 0 0 100 100). Если виджет не показывает SVG, преобразуй картинки в подходящий формат.</p>
+<!--/MODE:embed-->
+
+<h2>Виджет 1: «Слово дня»</h2>
+<ul>
+<li>Картинка, рядом крупно нидерландское слово, под ним перевод мельче и спокойнее.</li>
+<!--MODE:embed--><li>Каждый день новое слово; порядок перемешанный, но одинаковый весь день. Слова с <code>key: true</code> попадаются чаще (например, каждый третий день) и помечены «Let op».</li><!--/MODE:embed-->
+<li>Если виджет умеет реагировать на нажатия: сначала картинка и слово, перевод открывается по нажатию.</li>
+<li>Маленький размер: картинка и слово. Средний: картинка, слово и перевод. Если можно, вариант для экрана блокировки: только слово.</li>
+</ul>
+
+<h2>Виджет 2: «Тест по знакам»</h2>
+<ul>
+<li>Показывает знак и вопрос «Wat betekent dit bord? / Что означает этот знак?», ниже три варианта названия.<!--MODE:embed--> Спрашивай только знаки с <code>quiz: true</code>; неверные варианты лучше из той же категории <code>cat</code>.<!--/MODE:embed--></li>
+<li>После нажатия на вариант: зелёная галочка и «Goed», если верно; иначе красный крестик и «Fout» и верный ответ. Ниже пояснение на нидерландском и русском. Затем кнопка «Volgende».</li>
+<li>Если можно, хранить счёт за сегодня (например «7 из 9»).</li>
+<li>Если виджет не умеет реагировать на нажатия: «знак дня» с названием и пояснением.</li>
+</ul>
+
+<h2>Примеры: как должно получиться</h2>
+<ul>
+<li><b>Слово дня</b> (широкий виджет): тёмный верх, слева картинка, справа крупно нидерландское слово белым, под ним перевод серым. Снизу синяя полоса: слева «Слово дня», справа жёлтая кнопка «Тренировка».
+<img class="ex" src="{{SITE}}/widget/img/word.jpg" width="480" height="228" alt="Виджет «Слово дня»: знак, слово zijwind, перевод «боковой ветер», синяя полоса с кнопкой «Тренировка»"></li>
+<li><b>Тест, вопрос</b> (большой виджет, тёмно-синий фон): слева картинка знака, рядом вопрос жирным на нидерландском, под ним русский мельче. Ниже три широкие кнопки-варианта: нидерландский текст жирным, русский под ним.
+<img class="ex" src="{{SITE}}/widget/img/quiz-question.jpg" width="480" height="500" alt="Виджет теста: вопрос на нидерландском и русском, три кнопки с вариантами ответа"></li>
+<li><b>Тест, после ответа</b>: та же картинка, рядом «Goed» с зелёной галочкой, верный ответ жирным и по-русски, ниже пояснение. Внизу жёлтая кнопка «Volgende» на всю ширину.
+<img class="ex" src="{{SITE}}/widget/img/quiz-answer.jpg" width="480" height="500" alt="Виджет теста после ответа: зелёная галочка Goed, верный ответ, пояснение, жёлтая кнопка Volgende"></li>
+<li>В примере вопрос по правилам, поэтому вместо картинки жёлтый круг со знаком вопроса. В тесте по знакам на этом месте всегда картинка знака.</li>
+</ul>
+
+<h2>Оформление</h2>
+<ul>
+<li>Цвета сайта rvv.snapko.nl: синий <code>#0b4ea2</code>, белый, красный <code>#c8102e</code> для «неверно» и «Let op», жёлтый <code>#f7c600</code> для акцента.</li>
+<li>Крупный читаемый шрифт; картинка и нидерландский текст главные, русский мельче.</li>
+<li>Нажатие на заголовок виджета открывает полный сайт: {{SITE}}/</li>
+</ul>
+
+<h2>Чего не нужно</h2>
+<p>Входа, аккаунтов, отправки каких-либо данных о пользователе.</p>
+</section>
+</main>
+<script>
+document.getElementById('copy').onclick=function(){var b=this;navigator.clipboard.writeText(document.getElementById('msg').textContent).then(function(){b.textContent='Скопировано';setTimeout(function(){b.textContent='Скопировать'},2000)})};
+</script>
+</body>
+</html>
