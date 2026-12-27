@@ -83,7 +83,9 @@ CREATE TABLE IF NOT EXISTS links (
   denied_hits INTEGER NOT NULL DEFAULT 0,
   revoked_at INTEGER,
   paid_cents INTEGER NOT NULL DEFAULT 0,   -- for payments later (Mollie): amount and reference
-  payment_ref TEXT
+  payment_ref TEXT,
+  word_day TEXT,                -- admin override of the word of the day: the date it applies to
+  word_nl TEXT                  -- ... and the word (nl) shown on that date
 );
 """
 
@@ -102,6 +104,10 @@ def init_db():
         os.makedirs(d, exist_ok=True)
     with db() as con:
         con.executescript(SCHEMA)
+        cols = {r[1] for r in con.execute("PRAGMA table_info(links)")}
+        for c in ("word_day", "word_nl"):
+            if c not in cols:
+                con.execute("ALTER TABLE links ADD COLUMN %s TEXT" % c)
 
 
 def load_json(name):
@@ -115,6 +121,7 @@ WORDS_RAW = json.dumps(WORDS, ensure_ascii=False).encode()
 SIGNS_RAW = json.dumps(SIGNS, ensure_ascii=False).encode()
 KEY_WORDS = [w for w in WORDS if w.get("key")]
 QUIZ = [s for s in SIGNS if s.get("quiz")]
+WORD_BY_NL = {w["nl"]: w for w in WORDS}
 with open(os.path.join(HERE, "instruction.html"), encoding="utf-8") as f:
     INSTRUCTION = f.read()
 
@@ -190,6 +197,8 @@ def today_content(row, t):
     rnd = random.Random("%s:%s" % (row["key"], day.isoformat()))
     pool = KEY_WORDS if day.toordinal() % 3 == 0 and KEY_WORDS else WORDS
     w = rnd.choice(pool)
+    if row["word_day"] == day.isoformat() and row["word_nl"] in WORD_BY_NL:
+        w = WORD_BY_NL[row["word_nl"]]
     quiz = []
     for s in rnd.sample(QUIZ, min(QUIZ_SIZE, len(QUIZ))):
         opts, ans = options_for(s, rnd)
@@ -300,6 +309,12 @@ def admin_page(con, flash=""):
         url = "%s/w/%s" % (SITE, r["key"])
         dev = "привязан %s" % fmt(r["bound_at"]) if r["device"] else "нет"
         acts = []
+        if r["mode"] == "live" and not r["revoked_at"]:
+            dev += (
+                "<div class='mut'>слово сегодня: <b>%s</b></div>"
+                '<form method="post" action="/admin/%d/word"><input name="word" list="words" placeholder="случайное" size="12">'
+                '<button class="sec">Сменить слово</button></form>'
+            ) % (e(today_content(r, t)["word"]["nl"]), r["id"])
         if not r["revoked_at"]:
             acts.append('<form method="post" action="/admin/%d/extend"><button class="sec">+%d дн.</button></form>' % (r["id"], EXTEND_DAYS))
             acts.append(
@@ -346,6 +361,7 @@ def admin_page(con, flash=""):
         "«Пересобрать» даёт ещё %d минут и отвязывает живой виджет, если человек сменил телефон или виджет не получился.</p>"
         "<table><tr><th>Кому</th><th>Тариф</th><th>Ссылка</th><th>Доступ</th><th>Виджет</th><th>Адрес</th><th></th></tr>%s</table>"
     ) % (plan_opts, mode_opts, BURN_MIN, BURN_MIN, "".join(trs) or "<tr><td colspan=7>Ссылок пока нет.</td></tr>")
+    body += "<datalist id='words'>%s</datalist>" % "".join("<option value='%s'>" % e(w["nl"], quote=True) for w in WORDS)
     return (
         '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         '<meta name="robots" content="noindex"><title>RVV · ссылки на виджеты</title><style>%s</style></head><body><main>'
@@ -534,6 +550,13 @@ class Handler(BaseHTTPRequestHandler):
                 elif act == "reopen":
                     # a fresh build window starting now, and the live widget unbound (new phone, failed build)
                     con.execute("UPDATE links SET opened_at=?, device=NULL, bound_at=NULL WHERE id=? AND opened_at IS NOT NULL", (t, lid))
+                elif act == "word":
+                    # today's word for this link only; empty field = a random word other than the current one
+                    nl = (form.get("word") or "").strip()
+                    if nl not in WORD_BY_NL:
+                        cur = today_content(row, t)["word"]["nl"]
+                        nl = random.choice([w["nl"] for w in WORDS if w["nl"] != cur])
+                    con.execute("UPDATE links SET word_day=?, word_nl=? WHERE id=?", (local_day(t).isoformat(), nl, lid))
         return self.redirect()
 
     def redirect(self):
